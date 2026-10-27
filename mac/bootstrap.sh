@@ -4,6 +4,7 @@ set -e
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
 STOW_TARGET="$HOME"
 PACKAGES=(zsh tmux ghostty aerospace borders sketchybar kanata karabiner sesh starship hammerspoon herdr)
+SHARED_PACKAGES=(ghostty yazi)  # from ../shared, stowed after PACKAGES
 
 echo "==================================="
 echo "  Dotfiles Bootstrap (macOS)"
@@ -61,8 +62,33 @@ fi
 
 cd "$DOTFILES_DIR"
 for pkg in "${PACKAGES[@]}"; do
-  stow --target="$STOW_TARGET" -R "$pkg" 2>/dev/null || stow --target="$STOW_TARGET" "$pkg"
+  fold=()
+  # ghostty shares ~/.config/ghostty with shared/ghostty, so it can't fold;
+  # -R also unfolds an install that predates shared/.
+  [[ $pkg == ghostty ]] && fold=(--no-folding)
+  stow --target="$STOW_TARGET" "${fold[@]}" -R "$pkg" 2>/dev/null || stow --target="$STOW_TARGET" "${fold[@]}" "$pkg"
   echo "✓ Stowed $pkg"
+done
+
+# 4b. Packages shared with Omarchy (dotfiles/shared/)
+SHARED_DIR="$(cd "$DOTFILES_DIR/../shared" && pwd)"
+for pkg in "${SHARED_PACKAGES[@]}"; do
+  # A link left from before these files moved to shared/ dangles and blocks
+  # stow; move it aside.
+  while IFS= read -r -d '' src; do
+    target="$STOW_TARGET"
+    IFS=/ read -ra parts <<<"${src#"$SHARED_DIR/$pkg/"}"
+    for part in "${parts[@]}"; do
+      target+="/$part"
+      if [[ -L $target && ! -e $target ]]; then
+        mv "$target" "$target.bak"
+        echo "Moved dangling link $target to $target.bak"
+        break
+      fi
+    done
+  done < <(find "$SHARED_DIR/$pkg" -type f -print0)
+  stow --dir="$SHARED_DIR" --target="$STOW_TARGET" -R "$pkg"
+  echo "✓ Stowed shared/$pkg"
 done
 
 # 5. Neovim config — separate repo, intentionally NOT stow-managed.

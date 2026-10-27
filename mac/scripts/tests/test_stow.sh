@@ -32,13 +32,16 @@ echo "Testing Stow symlinks..."
 # SYMLINK DEFINITIONS
 # ============================================================================
 
-# Format: "target_path:expected_source_contains"
+# Format: "target_path:expected_source_contains" (relative to mac/, or to the
+# repo root for shared/ packages)
 declare -a symlinks=(
     "$HOME/.zshrc:zsh/.zshrc"
     "$HOME/.tmux.conf:tmux/.tmux.conf"
     "$HOME/.config/aerospace:aerospace/.config/aerospace"
     "$HOME/.config/sketchybar:sketchybar/.config/sketchybar"
-    "$HOME/.config/ghostty:ghostty/.config/ghostty"
+    "$HOME/.config/ghostty/config:ghostty/.config/ghostty/config"
+    "$HOME/.config/ghostty/shaders:shared/ghostty/.config/ghostty/shaders"
+    "$HOME/.config/yazi:shared/yazi/.config/yazi"
     "$HOME/.config/starship:starship/.config/starship"
     "$HOME/.config/kanata:kanata/.config/kanata"
     "$HOME/.config/karabiner:karabiner/.config/karabiner"
@@ -63,7 +66,9 @@ for item in "${symlinks[@]}"; do
         if [[ -e "$target" ]]; then
             resolved=$(cd -- "$(dirname -- "$target")" && pwd -P)/$(basename -- "$target")
             resolved=$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$resolved")
-            if [[ "$resolved" == "$DOTFILES_DIR/mac/$expected"* ]]; then
+            base="$DOTFILES_DIR/mac"
+            [[ $expected == shared/* ]] && base="$DOTFILES_DIR"
+            if [[ "$resolved" == "$base/$expected"* ]]; then
                 print_success "$name symlink valid"
             else
                 print_failure "$name points outside expected package ($resolved)"
@@ -123,6 +128,8 @@ if command -v stow &>/dev/null; then
     cd "$DOTFILES_DIR/mac"
     packages=(zsh tmux ghostty aerospace borders sketchybar kanata karabiner sesh starship hammerspoon)
     conflicts=$(stow -nv "${packages[@]}" 2>&1 | grep -c "CONFLICT" || true)
+    shared_conflicts=$(stow -nv --dir="$DOTFILES_DIR/shared" ghostty yazi 2>&1 | grep -c "CONFLICT" || true)
+    conflicts=$((conflicts + shared_conflicts))
     if [[ $conflicts -eq 0 ]]; then
         print_success "No stow conflicts detected"
     else

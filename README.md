@@ -67,6 +67,7 @@ dotfiles/
 ├── omarchy/             # Omarchy configs — stow from here (target: $HOME)
 │   ├── kanata/          # Home row mods + layers (port of mac kanata, user service)
 │   └── scripts/         # install-kanata.sh
+├── shared/              # Packages both platforms stow (ghostty shaders, yazi keymap)
 └── docs/                # Shared documentation
 ```
 
@@ -304,7 +305,9 @@ brew install uv node python kubectl kubectx kubens docker switchaudio-osx kanata
    Or stow manually from the platform subdirectory if you only want the symlinks:
    ```bash
    cd ~/dotfiles/mac
-   stow zsh tmux ghostty aerospace borders sketchybar kanata karabiner sesh starship hammerspoon
+   stow zsh tmux aerospace borders sketchybar kanata karabiner sesh starship hammerspoon
+   stow --no-folding ghostty               # shares ~/.config/ghostty with shared/ghostty
+   stow --dir=../shared ghostty yazi       # packages shared with Omarchy
    ```
 
 3. **Start services:**
@@ -386,7 +389,9 @@ and back in afterwards for kanata's input groups.
 - **A config:** put it at `omarchy/<tool>/<path under $HOME>` and call
   `stow_package <tool>` (from `scripts/lib.sh`) in that tool's installer, which
   moves Omarchy's copy aside to `.bak` first. Use `--no-folding` when the app also
-  writes its own files into that directory.
+  writes its own files into that directory. A config both platforms use goes in
+  `shared/<tool>/` instead, stowed with `stow_shared_package <tool>` here and the
+  `SHARED_PACKAGES` list in `mac/bootstrap.sh`.
 - **A theme colour or template:** an overlay goes in
   `omarchy/theme/.config/omarchy/themes/<theme>/`, a template (`{{ accent }}` and
   the rest of `colors.toml`) in `omarchy/theme/.config/omarchy/themed/` under a

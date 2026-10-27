@@ -16,11 +16,17 @@ Mac configs live in `mac/`, Omarchy (the daily-driver Linux desktop) configs in
 dotfiles/
   mac/      ← stow from here on macOS   (target: ~)
   omarchy/  ← stow from here on Omarchy (target: $HOME, via omarchy/.stowrc)
+  shared/   ← packages both platforms stow (target: ~): ghostty shaders, yazi keymap
   docs/     ← documentation (shared)
   tests/    ← test scripts (bootstrap-nvim-provision.sh)
   README.md ← the long-form repo tour
   .claude/  ← repo tooling: agents + commands for working ON these dotfiles
 ```
+
+A file both platforms use identically lives once in `shared/<tool>/`, stowed by
+`mac/bootstrap.sh` (`SHARED_PACKAGES`) and `stow_shared_package` in
+`omarchy/scripts/lib.sh`. A platform package that shares a target dir with a
+shared one (ghostty) is stowed `--no-folding`, so that dir is real, not a link.
 
 `omarchy/` is ported from `mac/` (kanata, herdr, zsh→bash aliases). The old `linux/`
 layer is gone (2026-10-17); its hypr binds live on in `omarchy/hypr`.
@@ -57,12 +63,12 @@ omarchy/hypr/.config/hypr/looknfeel.lua             # Rounding 16, dim inactive 
 omarchy/theme/.config/omarchy/themes/tokyo-night/colors.toml  # Theme overlay: green accent (absolute symlink, see install-look.sh)
 omarchy/theme/.config/omarchy/themed/ghostty-accent.conf.tpl  # Ghostty cursor = theme accent, loaded after Omarchy's ghostty.conf
 omarchy/voxtype/.config/voxtype/config.toml         # Dictation: parakeet engine, hotkey off (Ctrl+Space bind drives it)
-omarchy/ghostty/.config/ghostty/config              # Terminal (+ shaders/), default via `omarchy install terminal ghostty`
+omarchy/ghostty/.config/ghostty/config              # Terminal (shaders/ from shared/ghostty), default via `omarchy install terminal ghostty`
 omarchy/starship/.config/starship.toml              # Prompt
 omarchy/bash/.bashrc                                # Bash (Omarchy default shell) + starship machine skull, vv nvim picker
 omarchy/bash/.config/bash/personal.sh               # Aliases/fzf/PATH ported from mac/zsh/.zshrc (sourced by .bashrc)
 omarchy/herdr/.config/herdr/config.toml             # Herdr: mac alt+letter keys + tmux-style prefix keys
-omarchy/yazi/, omarchy/ssh/, omarchy/git/          # Yazi keymap, ~/.ssh/config (hosts in untracked config.local), git config
+omarchy/ssh/, omarchy/git/                         # ~/.ssh/config (hosts in untracked config.local), git config
 omarchy/mise/.config/mise/config.toml               # mise: coding harnesses (claude, codex) + runtimes; `mise use -g` writes here
 omarchy/scripts/install-apps.sh                     # Apps: omarchy-pkg-add (godot, blender, grok-bot, xorg-server-xvfb) + `omarchy install ...` when missing (browsers, tailscale, AI apps incl. Hermes desktop, which owns `hermes`)
 omarchy/scripts/install-plugins.sh                  # Omarchy bar plugins: local dev links or GitHub installs + enablement

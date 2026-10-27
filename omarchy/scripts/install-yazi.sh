@@ -5,4 +5,4 @@ source "$(dirname "$0")/lib.sh"
 
 omarchy-pkg-add stow yazi
 
-stow_package yazi
+stow_shared_package yazi
