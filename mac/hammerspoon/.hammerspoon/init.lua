@@ -167,8 +167,9 @@ end
 
 -- On Local, open the popup through the API: that is what makes alt+e a toggle,
 -- since `plugin pane open` reports a popup that is already open and escape
--- closes it. On another machine, press the key instead and let herdr's own
--- binding (keys.command machine = "local") switch to Local and open it there.
+-- closes it. On another machine, press the key instead: stock herdr runs a
+-- plugin key on the machine the window shows, and sesh-bro is not installed
+-- there, so alt+e does nothing until the window is back on Local.
 local function openOrToggle()
   if showingLocal() then
     return togglePicker()

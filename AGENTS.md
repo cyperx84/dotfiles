@@ -103,7 +103,7 @@ omarchy/.stowrc                                     # Targets $HOME
 | "Provisioning" / "New Mac" / "Brewfile" | mac/macos/Brewfile, mac/macos/setup.sh, docs/MAINTENANCE.md |
 | "Omarchy" / "Hyprland" / "Linux" | omarchy/, omarchy/install.sh |
 | Omarchy vs Aerospace keybinds | docs/OMARCHY_KEYBINDS.md |
-| "herdr fork" / "client.focus" / "sesh-bro jump to another machine" | docs/HERDR_FORK.md |
+| "herdr fork" / "client.focus" / "sesh-bro jump to another machine" | docs/archive/HERDR_FORK.md (fork dropped, stock herdr only) |
 | "Tailscale" / "SSH" / "tailnet" / "remote access" | moved to vault (`notes/systems/tailscale-ssh.md`) — machine topology, not repo-tied |
 
 ## ⚠️ CRITICAL - Do NOT Do These
@@ -120,7 +120,7 @@ omarchy/.stowrc                                     # Targets $HOME
    - Tmux prefix (`Ctrl+A` is intentional, not `Ctrl+B`)
    - Aerospace gap sizes (20px inner, 52px top is required for SketchyBar)
 
-4. **DO NOT** `brew unpin kanata` — it is pinned on purpose. herdr is no longer pinned (stock Homebrew build since 2026-10-16); if the fork is ever switched back in, re-pin it with `brew pin herdr` so `brew upgrade` cannot relink `/opt/homebrew/bin/herdr` away from it. Check whose binary is linked with `mac/scripts/herdr-build.sh status`; `switch` / `revert` move between the fork and Homebrew's (see docs/HERDR_FORK.md)
+4. **DO NOT** `brew unpin kanata` — it is pinned on purpose. herdr is stock Homebrew and unpinned; `brew upgrade` keeps it current
 
 5. **ALWAYS** run validation before declaring changes complete:
    - macOS: `mac/scripts/test_dotfiles.sh` (full suite) and `~/.config/sketchybar/test_sketchybar.sh` (menu bar plugins)
@@ -176,7 +176,7 @@ exec bash                                                  # Reload shell
 - **Kanata logs**: `/tmp/kanata.out.log`, `/tmp/kanata.err.log`
 - **SketchyBar helper**: C binary at `~/.config/sketchybar/helper/` — recompile with `make clean && make` if system metrics plugins fail
 - **Temperature plugin**: Uses `smctemp` TH0x (heatsink) sensor — M4 die sensors (TCMb) read 90°C+ at idle which is normal/misleading
-- **herdr is Homebrew's stock build (reverted from the local fork 2026-10-16)**: `/opt/homebrew/bin/herdr` links to `../Cellar/herdr/<version>/bin/herdr`. The fork (`~/github/herdr` branch `feat/client-focus`, never pushed, built to `~/.local/share/herdr-build/herdr`) is kept but not in use; its three commits are what let the sesh-bro picker jump to another machine, so that jump does not work on stock. `mac/scripts/herdr-build.sh status|switch|revert` moves between the fork and Homebrew's and says which is linked; `switch`/`revert` stop every running herdr session, so run them from a terminal outside herdr. On stock, the formula is unpinned and `[update] version_check` is true; switching back to the fork means `brew pin herdr` and `version_check = false`. `mac/macos/Brewfile:274` lists `brew "herdr"`. Full story in docs/HERDR_FORK.md
+- **herdr is Homebrew's stock build**: `/opt/homebrew/bin/herdr` links to `../Cellar/herdr/<version>/bin/herdr`, unpinned, `[update] version_check = true`, listed at `mac/macos/Brewfile:228`. The old `feat/client-focus` fork (cross-machine sesh-bro jump) was dropped 2026-12-06; its notes and switcher script are in `docs/archive/`. Config must stay stock-valid: `herdr config check` should print `config: ok`
 - **Hammerspoon** (`mac/hammerspoon/.hammerspoon/init.lua`) does three things:
   - *Focus-follows-mouse* — polls every 50ms via the Accessibility API, with explicit guards so it does NOT steal focus from dialogs/sheets/System Settings or the emoji picker
   - *alt+e herdr summon* (`init.lua:180`+) — switches to the Aerospace workspace holding the herdr Ghostty window, then posts the alt+e chord at the app to toggle the sesh-bro picker. Depends on `mac/scripts/herdr-picker.sh`, `/opt/homebrew/bin/aerospace`, `/opt/homebrew/bin/herdr`, and the `keys.command` alt+e binding in `mac/herdr/.config/herdr/config.toml` — rebind there and this must follow

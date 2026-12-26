@@ -1,8 +1,9 @@
 # herdr fork: cross-machine jump
 
-> **Status (2026-10-16):** not in use. This Mac runs Homebrew's stock herdr;
-> the fork below is kept for a later rebase. Run `mac/scripts/herdr-build.sh switch`
-> to use it again, then `brew pin herdr` and set `[update] version_check = false`.
+> **Archived (2026-12-06):** dropped. This Mac runs Homebrew's stock herdr and
+> the dotfiles no longer carry fork-only config. The switcher script moved here
+> as `docs/archive/herdr-build.sh`; the `~/github/herdr` fork repo was trashed
+> the same day. Paths below are as they were.
 
 When in use, the `herdr` on this Mac is a local build, not Homebrew's. It carries three
 commits that upstream does not have, and they are what makes the sesh-bro
