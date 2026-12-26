@@ -6,8 +6,8 @@ config-file = ?"~/.local/state/omarchy/current/theme/ghostty-accent.conf"
 # Font: ZedMono regular, Monaspace Radon/Krypton bold and italic (packages from
 # install-apps.sh). Family and style go apart: Ghostty doesn't match a
 # "ZedMono NFM Bold" style name. JetBrainsMono stays as the fallback family.
-font-family = "ZedMono NF"
-font-family = "JetBrainsMono Nerd Font"
+font-family = "Monaspace Neon"
+font-family = "Monaspace Neon"
 font-style = "Bold"
 font-family-bold = "Monaspace Radon"
 font-style-bold = "ExtraBold"
