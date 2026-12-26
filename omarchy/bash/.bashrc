@@ -59,3 +59,7 @@ function claude {
 
 # Command Code Provider API key (GOAT plan) — used by pi, codex, opencode, openclaw, claude-cc
 [ -f "$HOME/.config/secrets/commandcode.env" ] && . "$HOME/.config/secrets/commandcode.env"
+
+# Herdr panes can start without the desktop session (server launched elsewhere): give them the Wayland
+# display so the clipboard works (e.g. Ctrl+V image paste in Claude Code)
+[ -z "$WAYLAND_DISPLAY" ] && [ -S "/run/user/$(id -u)/wayland-1" ] && export XDG_RUNTIME_DIR="/run/user/$(id -u)" WAYLAND_DISPLAY=wayland-1
