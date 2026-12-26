@@ -14,9 +14,9 @@ udevadm monitor --udev --property --subsystem-match=input | while IFS= read -r l
         # Skip kanata's own virtual keyboard, or every restart would retrigger.
         name=$(cat "/sys/class/input/${devname##*/}/device/name" 2>/dev/null)
         [[ $name == kanata || -z $name ]] && continue
-        # Only care about devices kanata has grabbed before this boot (skips
+        # Only care about devices kanata has grabbed before, in any boot (skips
         # mice etc. that report as keyboards but kanata ignores).
-        journalctl --user -u kanata -b --no-pager -q | grep -qF "\"$name\"" || continue
+        journalctl --user -u kanata --no-pager -q | grep -qF "\"$name\"" || continue
         since=$(( $(date +%s) - 5 ))
         sleep 3
         if ! journalctl --user -u kanata --since "@$since" --no-pager -q | grep -qF "registering $devname"; then
