@@ -24,6 +24,21 @@ trap 'rmdir "$LOCKDIR" 2>/dev/null' EXIT
 # Window-manager detect (AeroSpace or HyprSpace).
 if pgrep -x "HyprSpace" >/dev/null 2>&1; then WM="hyprspace"; else WM="aerospace"; fi
 
+# Self-heal the AeroSpace CLI socket. AeroSpace binds it once at launch and never
+# recreates it, so if something deletes it from /tmp every CLI call fails until
+# the app restarts (seen 2026-12-17). A hardlink kept outside /tmp keeps the
+# socket reachable: linking it back restores the CLI without a restart. Keyed by
+# PID so a dead instance's socket is never put in a new instance's way.
+SOCK="/tmp/bobko.aerospace-$(id -un).sock"
+KEEP_DIR="$HOME/.local/state/aerospace"
+WM_PID=""
+[ "$WM" = "aerospace" ] && WM_PID="$(pgrep -x AeroSpace | head -n 1)"
+KEEP="$KEEP_DIR/$WM_PID.sock"
+if [ -n "$WM_PID" ] && [ ! -e "$SOCK" ] && [ -S "$KEEP" ]; then
+  ln "$KEEP" "$SOCK" 2>/dev/null &&
+    echo "$(date '+%F %T') socket was missing, relinked for pid $WM_PID" >>"$KEEP_DIR/socket-heal.log"
+fi
+
 # Exactly TWO CLI calls, regardless of workspace count.
 # timeout guard: aerospace 0.20.x betas can deadlock `list-windows` on its
 # server socket (blocked read, 0% CPU, never returns) under concurrent queries.
@@ -34,7 +49,15 @@ if pgrep -x "HyprSpace" >/dev/null 2>&1; then WM="hyprspace"; else WM="aerospace
 # being stale-reclaimed out from under a hung run.
 counts="$(timeout -k 1 3 $WM list-windows --all --format '%{workspace}' 2>/dev/null | sort | uniq -c)"
 focused="$(timeout -k 1 3 $WM list-workspaces --focused 2>/dev/null)"
-[ -z "$focused" ] && focused=1
+# No answer means unknown, not "workspace 1 with no windows": keep the last state.
+[ -z "$focused" ] && exit 0
+
+# The socket just answered, so it is safe to keep. -ef: already the same inode.
+if [ -n "$WM_PID" ] && [ -S "$SOCK" ] && [ ! "$KEEP" -ef "$SOCK" ]; then
+  mkdir -p "$KEEP_DIR"
+  rm -f "$KEEP_DIR"/*.sock
+  ln "$SOCK" "$KEEP" 2>/dev/null
+fi
 
 args=()
 for sid in 1 2 3 4 5 6 7 8 9; do
