@@ -170,7 +170,8 @@ run = 'layout floating'
     cmd-shift-y = ['exec-and-forget open -a Zen "https://youtube.com"']
     cmd-shift-g = ['exec-and-forget open -a "Google Chrome"']
 
-    cmd-shift-c = ['exec-and-forget open -a Codex']
+    # The current Codex app installs as ChatGPT.app
+    cmd-shift-c = ['exec-and-forget open -a Codex || open -a ChatGPT']
     cmd-shift-k = ['exec-and-forget open -a Claude']
     # Jump to any AI agent session that needs input (round-robin across all tools)
     cmd-shift-enter = ['exec-and-forget ~/.config/sketchybar/plugins/agent_jump.sh all']
