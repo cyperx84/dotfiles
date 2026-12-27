@@ -14,6 +14,13 @@ INSTALLER_NO_MODIFY_PATH=1
 # directory repeatedly. In zsh, PATH and the `path` array remain synchronized.
 typeset -U path PATH
 
+# Ghostty launched from inside a herdr pane (e.g. by an agent) hands that pane's
+# environment to every window, so `herdr` refuses to start as "nested". Real herdr
+# panes have TERM_PROGRAM=herdr; under ghostty these variables are always stale.
+if [[ $TERM_PROGRAM == ghostty && -n $HERDR_ENV ]]; then
+  unset -m 'HERDR_*' 'CLAUDECODE' 'CLAUDE_*'
+fi
+
 # ----------------------------------------------------------------------------
 # HISTORY
 # Without this block /etc/zshrc:17-18 wins: HISTSIZE=2000 / SAVEHIST=1000, so the

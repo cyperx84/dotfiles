@@ -132,7 +132,8 @@ omarchy/.stowrc                                     # Targets $HOME
 - Test stow changes before applying, from the correct platform subdir:
   - macOS: `cd ~/dotfiles/mac && stow -nv <component>`
   - Omarchy: `cd ~/dotfiles/omarchy && stow -nv <component>`
-- After changes restart services in order: Aerospace → borders → sketchybar
+- After changes reload/restart in order: Aerospace (`aerospace reload-config`) → borders → sketchybar
+- `open` passes the caller's environment to the app. From a herdr/agent pane, never launch Ghostty with a bare `open`; use `env -i HOME="$HOME" USER="$USER" PATH=/usr/bin:/bin open -a Ghostty`
 - Nvim is a **standalone repo** at `~/.config/nvim` (github.com/cyperx84/nvim) — commit/push directly from there, no dotfiles pointer to update
 
 ## 🏗️ Architecture Overview
@@ -150,7 +151,8 @@ GNU Stow-managed monorepo (macOS + Omarchy):
 ## 🔧 Service Management (macOS)
 
 ```bash
-killall AeroSpace && open -a AeroSpace                     # Restart Aerospace
+aerospace reload-config                                    # Apply Aerospace config changes (no restart needed)
+killall AeroSpace && open -a AeroSpace                     # Full restart, only if it is hung or updated
 killall borders && borders &                               # Restart borders
 sketchybar --reload                                        # Reload SketchyBar
 sudo launchctl kickstart -k system/com.example.kanata      # Restart Kanata
