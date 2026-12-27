@@ -10,6 +10,12 @@
 #   sym or empty (transient / ambiguous poll)  -> keep last state
 #   everything else (base/nums/fn)             -> HRM ON
 
+# Matches only the running listener, not an editor or shell that mentions it.
+HRM_LISTENER='^bash [^ ]*/kanata_hrm_listen\.sh$'
+
+# Last layer the listener heard. The poll reads this instead of reconnecting.
+HRM_LAYER_FILE="${TMPDIR:-/tmp}/kanata_hrm.layer"
+
 HRM_OFF_COLOR=0xff787c99   # muted grey, visible on the dark bar (GREY too dark)
 
 hrm_apply() {  # $1 = kanata layer name, $2 = item name (default kanata_hrm)

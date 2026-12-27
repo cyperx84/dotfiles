@@ -15,12 +15,17 @@ source "$CONFIG_DIR/plugins/kanata_hrm_lib.sh"
 
 # Single instance: kill any prior listener, keep self ($$). Makes --reload and
 # sketchybar restarts idempotent instead of stacking listeners.
-for p in $(pgrep -f kanata_hrm_listen.sh 2>/dev/null); do
+for p in $(pgrep -f "$HRM_LISTENER" 2>/dev/null); do
   [ "$p" != "$$" ] && kill "$p" 2>/dev/null
 done
 
+# A killed listener leaves its nc connected until the next event; drop it now.
+pkill -f '^/usr/bin/nc -d 127\.0\.0\.1 10000$' 2>/dev/null
+
 last=""
 while true; do
+  # -d: launched with no stdin, nc would half-close the connection at once and
+  # never hear another event.
   # Blocks streaming layer events; returns when kanata drops the connection.
   # kanata streams ALL events (a TapActivated per keystroke, etc). grep filters
   # to LayerChange lines in C so bash only wakes on an actual layer change, not
@@ -34,10 +39,11 @@ while true; do
       sym | "")  continue ;;
       *)         state=on ;;
     esac
+    printf '%s\n' "$layer" > "$HRM_LAYER_FILE"   # for the poll
     [ "$state" = "$last" ] && continue
     last="$state"
     hrm_apply "$layer"
-  done < <(/usr/bin/nc 127.0.0.1 10000 2>/dev/null \
+  done < <(/usr/bin/nc -d 127.0.0.1 10000 2>/dev/null \
              | grep --line-buffered '"LayerChange"')
   last=""        # force re-apply after a reconnect
   sleep 2        # kanata gone / connection dropped → retry
