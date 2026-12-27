@@ -131,6 +131,35 @@ if [[ "$CHECK_ONLY" == false ]]; then
 fi
 
 # ============================================================================
+# Keyboard Shortcuts (System Settings → Keyboard → Keyboard Shortcuts)
+# ============================================================================
+# macOS grabs its own shortcuts before AeroSpace, tmux or Neovim see them, so
+# these must match on every Mac. After changing one, save it with:
+#   defaults export com.apple.symbolichotkeys mac/macos/symbolichotkeys.plist
+#   plutil -convert xml1 mac/macos/symbolichotkeys.plist
+
+print_header "Keyboard Shortcuts"
+
+HOTKEYS="$(cd "$(dirname "$0")" && pwd)/symbolichotkeys.plist"
+hotkeys_match() {
+    diff -q <(plutil -extract AppleSymbolicHotKeys json -o - "$HOTKEYS" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin), sort_keys=True))') \
+            <(defaults export com.apple.symbolichotkeys - | plutil -extract AppleSymbolicHotKeys json -o - - | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin), sort_keys=True))') >/dev/null 2>&1
+}
+
+if hotkeys_match; then
+    echo -e "  ${GREEN}✓${NC} macOS shortcuts match symbolichotkeys.plist"
+else
+    echo -e "  ${YELLOW}✗${NC} macOS shortcuts differ from symbolichotkeys.plist"
+fi
+
+if [[ "$CHECK_ONLY" == false ]]; then
+    defaults import com.apple.symbolichotkeys "$HOTKEYS"
+    # Applies them without a logout
+    /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+    echo -e "  ${GREEN}✓ Keyboard shortcuts applied${NC}"
+fi
+
+# ============================================================================
 # Hot Corners
 # ============================================================================
 
