@@ -13,8 +13,6 @@ source "$OMARCHY_PATH/default/bash/rc"
 # Make an alias for invoking commands you use constantly
 # alias p='python'
 
-# OpenClaw Completion
-[ -f '/home/mbp/.openclaw/completions/openclaw.bash' ] && source '/home/mbp/.openclaw/completions/openclaw.bash'
 
 # Per-machine prompt tag, consumed by starship's $env_var.STARSHIP_MACHINE.
 # Same skull + colour scheme as mac/zsh/.zshrc; this box runs bash.
@@ -60,6 +58,10 @@ function claude {
 # Command Code Provider API key (GOAT plan) — used by pi, codex, opencode, openclaw, claude-cc
 [ -f "$HOME/.config/secrets/commandcode.env" ] && . "$HOME/.config/secrets/commandcode.env"
 
-# Herdr panes can start without the desktop session (server launched elsewhere): give them the Wayland
-# display so the clipboard works (e.g. Ctrl+V image paste in Claude Code)
-[ -z "$WAYLAND_DISPLAY" ] && [ -S "/run/user/$(id -u)/wayland-1" ] && export XDG_RUNTIME_DIR="/run/user/$(id -u)" WAYLAND_DISPLAY=wayland-1
+# Herdr panes inherit the environment of whatever started the Herdr server. When that was an SSH
+# connection (a remote herdr client attaching after boot), panes lack the desktop's variables and
+# look like SSH sessions, so Claude Code refuses image paste. Set each one on its own: Omarchy's
+# envs already sets WAYLAND_DISPLAY but not XDG_RUNTIME_DIR.
+[ -z "$XDG_RUNTIME_DIR" ] && [ -d "/run/user/$(id -u)" ] && export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+[ -z "$WAYLAND_DISPLAY" ] && [ -S "$XDG_RUNTIME_DIR/wayland-1" ] && export WAYLAND_DISPLAY=wayland-1
+[ "$HERDR_ENV" = 1 ] && [ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ] && unset SSH_CONNECTION SSH_CLIENT SSH_TTY
