@@ -1,5 +1,8 @@
 [tools]
+blender = "latest"
 gh = { version = "latest", minimum_release_age = "0s", lazy = true }
+git-lfs = "latest"
+godot = "latest"
 node = "26.8.2"
 uv = "latest"
 
