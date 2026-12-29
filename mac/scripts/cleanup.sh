@@ -52,9 +52,6 @@ _rm "$HOME/Library/Application Support/Claude/GPUCache"
 _rm "$HOME/Library/Caches/electron"
 _rm "$HOME/Library/Caches/Homebrew"
 
-echo "--- openclaw ---"
-_rm "$HOME/.openclaw/tmp"
-
 echo "--- docker (only if colima is running) ---"
 if command -v colima &>/dev/null && colima status 2>/dev/null | grep -q "Running"; then
   # Only dangling images (unreferenced layers) — not all unused images

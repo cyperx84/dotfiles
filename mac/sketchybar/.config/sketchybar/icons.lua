@@ -53,8 +53,6 @@ return {
   ["tmux"] = "󰆍",
   ["claude"] = "",
   ["codex"] = "",
-  ["openclaw"] = "",
-  ["hermes"] = "",
   ["opencode"] = "",
   ["mode_normal"] = "󰠻",
   ["mode_insert"] = "󰉉",

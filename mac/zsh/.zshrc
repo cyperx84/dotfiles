@@ -446,14 +446,11 @@ if (( $+commands[direnv] )); then
   add-zsh-hook precmd _direnv_first_prompt  # Trigger on first prompt
 fi
 
-# OpenClaw Completion
-[ -f "$HOME/.openclaw/completions/openclaw.zsh" ] && source "$HOME/.openclaw/completions/openclaw.zsh"
 export PATH="$HOME/.local/bin:$PATH"
 
 # Gemini CLI OAuth workaround (CodeAssist 400)
 export GOOGLE_CLOUD_PROJECT="gemini-cli"
 command -v gog &>/dev/null && eval "$(gog completion zsh)"
-export PATH="$HOME/.openclaw/bin:$PATH"
 export PATH="$HOME/bin:$PATH"
 
 # grok (Grok Build CLI) — Homebrew cask `grok-build` owns the binary now.

@@ -91,16 +91,6 @@ path = "~/.config/nvim"
 startup_command = "nvim"
 
 [[session]]
-name = "Klaw"
-path = "~/.openclaw/workspace/"
-startup_command = "nvim"
-
-[[session]]
-name = "Hermes"
-path = "~/.hermes"
-startup_command = "nvim"
-
-[[session]]
 name = "github"
 path = "~/github"
 startup_command = "ls"

@@ -207,7 +207,6 @@ cask "obs"
 cask "obsidian"
 # Get up and running with large language models locally
 # Personal AI assistant
-cask "openclaw"
 # Video game digital distribution service
 # Minimal GUI for AI code agents
 cask "t3-code"
@@ -227,12 +226,9 @@ uv "mlx-lm"
 uv "mlx-vlm"
 uv "nano-pdf"
 npm "corepack"
-npm "openclaw"
 
 # --- Load-bearing tools missing from this manifest ---
 # Agent multiplexer; LaunchAgent com.cyperx.herdr-server
 brew "herdr"
-# Anthropic bridge on 127.0.0.1:8317; LaunchAgent homebrew.mxcl.cliproxyapi
-brew "cliproxyapi"
 # Secret decryption for the deepseek-sops-bridge LaunchAgent
 brew "sops"
