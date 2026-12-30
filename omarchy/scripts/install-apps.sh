@@ -21,10 +21,5 @@ omarchy_install zen-browser-bin browser zen
 omarchy_install tailscale service tailscale # also adds its bar widget
 omarchy_install openai-codex-desktop ai chatgpt
 omarchy_install t3code-bin ai t3 code
-omarchy_install openclaw ai openclaw
-
-# The desktop app owns the one Hermes on the machine, `hermes` command included:
-# it removes any mise copy (pipx:hermes-agent) and builds its own in ~/.hermes.
-omarchy_install hermes-desktop ai hermes
 
 [[ $(omarchy default browser) == zen ]] || omarchy default browser zen

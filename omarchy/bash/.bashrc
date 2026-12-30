@@ -55,7 +55,7 @@ function claude {
   fi
 }
 
-# Command Code Provider API key (GOAT plan) — used by pi, codex, opencode, openclaw, claude-cc
+# Command Code Provider API key (GOAT plan) — used by pi, codex, opencode, claude-cc
 [ -f "$HOME/.config/secrets/commandcode.env" ] && . "$HOME/.config/secrets/commandcode.env"
 
 # Herdr panes inherit the environment of whatever started the Herdr server. When that was an SSH

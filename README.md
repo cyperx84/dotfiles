@@ -30,7 +30,7 @@ A curated collection of configuration files for a complete development environme
 | **[⌨️ Keybinds Reference](docs/KEYBINDS.md)** | Complete keybindings across all tools | Quick reference and lookup |
 | **[📝 Neovim Keybinds](docs/NEOVIM_KEYBINDS.md)** | Comprehensive Neovim mappings | Editor workflow mastery |
 | **[🔄 Workflow Guides](docs/WORKFLOW_GUIDES.md)** | Cross-tool integration patterns | Learning tool combinations |
-| **[🧠 Local MLX Gemma 4](docs/MLX_GEMMA_SETUP.md)** | Local Gemma 4 on MLX for OpenClaw/Hermes + MTP optimization | Running a fast local agent model |
+| **[🧠 Local MLX Gemma 4](docs/MLX_GEMMA_SETUP.md)** | Local Gemma 4 on MLX + MTP optimization | Running a fast local agent model |
 | **[🔧 Maintenance Guide](docs/MAINTENANCE.md)** | Validation, troubleshooting, updates | System reliability |
 | **[🤖 Agent Documentation](AGENTS.md)** | Agent guidance & guidelines | AI-assisted development |
 
@@ -374,7 +374,7 @@ and back in afterwards for kanata's input groups.
 | `install-look.sh` | tokyo-night accent override, Ghostty cursor on the accent, bar transparency and clock |
 | `install-herdr.sh`, `install-nvim.sh`, `install-yazi.sh` | Herdr (+ plugins, skill hook), Neovim configs, Yazi |
 | `install-voxtype.sh` | Dictation (parakeet), driven by Ctrl+Space |
-| `install-apps.sh` | Godot, Blender, grok-bot, Chrome (default) + Zen, Tailscale, ChatGPT, T3 Code, OpenClaw, Hermes |
+| `install-apps.sh` | Godot, Blender, grok-bot, Chrome (default) + Zen, Tailscale, ChatGPT, T3 Code |
 | `install-t2-mac.sh` | T2 MacBook extras (audio profiles, supergfxctl); skips other machines |
 | `install-kanata.sh` | Kanata user service + bar widget |
 
@@ -402,7 +402,6 @@ and back in afterwards for kanata's input groups.
   `shell.json` (the bar rewrites that file and would drop the symlink).
 - **Never** run `omarchy refresh` on a stowed config (it replaces the symlink;
   re-run its installer to fix), and never edit `/usr/share/omarchy/`.
-- Hermes belongs to the desktop app, so don't add it to mise.
 
 ## 📦 Neovim Configuration
 
@@ -560,7 +559,7 @@ exec zsh                                  # Reload shell config
 - **Starship Themes**: 5 different prompt configurations
 - **Tmux Plugins**: Auto-installing plugin manager with 10 plugins
 - **Neovim**: 37 plugin configuration files (separate repo at github.com/cyperx84/nvim)
-- **Local LLM**: Gemma 4 on MLX serving OpenClaw/Hermes (see `docs/MLX_GEMMA_SETUP.md`)
+- **Local LLM**: Gemma 4 on MLX (see `docs/MLX_GEMMA_SETUP.md`)
 
 ## 🤝 Contributing
 

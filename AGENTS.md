@@ -70,7 +70,7 @@ omarchy/bash/.config/bash/personal.sh               # Aliases/fzf/PATH ported fr
 omarchy/herdr/.config/herdr/config.toml             # Herdr: mac alt+letter keys + tmux-style prefix keys
 omarchy/ssh/, omarchy/git/                         # ~/.ssh/config (hosts in untracked config.local), git config
 omarchy/mise/.config/mise/config.toml               # mise: coding harnesses (claude, codex) + runtimes; `mise use -g` writes here
-omarchy/scripts/install-apps.sh                     # Apps: omarchy-pkg-add (godot, blender, grok-bot, xorg-server-xvfb) + `omarchy install ...` when missing (browsers, tailscale, AI apps incl. Hermes desktop, which owns `hermes`)
+omarchy/scripts/install-apps.sh                     # Apps: omarchy-pkg-add (godot, blender, grok-bot, xorg-server-xvfb) + `omarchy install ...` when missing (browsers, tailscale, AI apps)
 omarchy/scripts/install-plugins.sh                  # Omarchy bar plugins: local dev links or GitHub installs + enablement
 omarchy/scripts/install-t2-mac.sh                   # T2 MacBook extras over Omarchy's own T2 setup; no-op elsewhere
 omarchy/t2-audio/.config/pipewire/pipewire.conf.d/90-t2-speakers.conf  # "Speakers" filter-chain: L/R on tweeters, mono bass on left woofer (right woofer dead under Linux)
@@ -99,7 +99,7 @@ omarchy/.stowrc                                     # Targets $HOME
 | "How tools work together" | docs/WORKFLOW_GUIDES.md |
 | "Component details" | docs/COMPONENTS.md |
 | "Not working" / "Broken" | docs/MAINTENANCE.md |
-| "Local LLM" / "MLX" / "Gemma" / "OpenClaw" / "Hermes" | docs/archive/MLX_GEMMA_SETUP.md |
+| "Local LLM" / "MLX" / "Gemma" | docs/archive/MLX_GEMMA_SETUP.md |
 | "Provisioning" / "New Mac" / "Brewfile" | mac/macos/Brewfile, mac/macos/setup.sh, docs/MAINTENANCE.md |
 | "Omarchy" / "Hyprland" / "Linux" | omarchy/, omarchy/install.sh |
 | Omarchy vs Aerospace keybinds | docs/OMARCHY_KEYBINDS.md |

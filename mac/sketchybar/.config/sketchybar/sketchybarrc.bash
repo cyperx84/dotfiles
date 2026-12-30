@@ -5,7 +5,7 @@ source "$CONFIG_DIR/colors.sh" # Loads all defined colors
 source "$CONFIG_DIR/icons.sh"  # Loads all defined icons
 
 # Install the vendored Devicons brand-icon font (used by the agents cluster) so a
-# fresh machine renders the Claude/Codex/OpenClaw/Hermes logos. No-op if present.
+# fresh machine renders the Claude/Codex logos. No-op if present.
 if [ -f "$CONFIG_DIR/fonts/devicons.ttf" ] && [ ! -f "$HOME/Library/Fonts/devicons.ttf" ]; then
   cp "$CONFIG_DIR/fonts/devicons.ttf" "$HOME/Library/Fonts/devicons.ttf" 2>/dev/null
 fi

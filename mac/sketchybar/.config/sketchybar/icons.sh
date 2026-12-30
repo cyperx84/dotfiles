@@ -71,8 +71,6 @@ TMUX=󰆍
 # not the default Nerd Font. Monochrome glyphs, so icon.color tinting works.
 CLAUDE=
 CODEX=
-OPENCLAW=
-HERMES=
 OPENCODE=
 
 # svim

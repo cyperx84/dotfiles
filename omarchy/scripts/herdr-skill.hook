@@ -5,7 +5,7 @@
 command -v herdr >/dev/null || exit 0
 skill=$(herdr --skill) || exit 0
 
-for dir in "$HOME/.agents" "$HOME/.claude" "$HOME/.codex" "$HOME/.hermes" "$HOME/.pi/agent"; do
+for dir in "$HOME/.agents" "$HOME/.claude" "$HOME/.codex" "$HOME/.pi/agent"; do
   [[ -d $dir ]] || continue
   mkdir -p "$dir/skills/herdr"
   printf '%s\n' "$skill" >"$dir/skills/herdr/SKILL.md"
