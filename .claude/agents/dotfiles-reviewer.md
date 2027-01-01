@@ -23,7 +23,7 @@ This dotfiles repository uses GNU Stow for symlink management with a comprehensi
 
 ```
 Window Management:
-├── Aerospace          # Tiling WM for macOS
+├── OmniWM             # Tiling WM for macOS (AeroSpace kept as fallback)
 ├── JankyBorders       # Window border visualization
 └── SketchyBar         # Menu bar replacement (39 plugins)
 
@@ -114,32 +114,28 @@ lib/            # Shared libraries (4 scripts)
 ```
 
 **Review Points:**
-- Keybinding conflicts with Neovim/Aerospace
+- Keybinding conflicts with Neovim/OmniWM
 - Plugin compatibility and loading order
 - Session management efficiency
 - Color and terminal capability settings
 - Status bar configuration
 
-### 3. Window Management (Aerospace + JankyBorders)
+### 3. Window Management (OmniWM + JankyBorders)
 **Files**:
-- `aerospace/.config/aerospace/aerospace.toml` (~255 lines)
+- `omniwm/.config/omniwm/settings.luau` and `init.luau`
+- `aerospace/.config/aerospace/aerospace.toml` (fallback, same shortcuts)
 - `borders/.config/borders/bordersrc` (~14 lines)
 
-**Aerospace Configuration:**
-- Layout: `tiles` (standard tiling)
+**OmniWM Configuration:**
+- Layout: `dwindle`
 - Gaps: 20px inner, 52px top (SketchyBar padding)
-- Auto-start: `start-at-login = true`
-- Services: SketchyBar + JankyBorders via `after-startup-command`
+- Auto-start: login item; AeroSpace must keep `start-at-login = false`, the two cannot run together
+- `ipcEnabled` must stay on: SketchyBar and Hammerspoon use `omniwmctl` through `wm.sh`
 
 **Key Integrations:**
-```toml
-# SketchyBar workspace callback
-exec-on-workspace-change = ['/bin/bash', '-c',
-    'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE']
-
-# Global window change trigger
-[[on-window-detected]]
-run = 'exec-and-forget sketchybar --trigger window_change'
+```lua
+-- SketchyBar highlight, in init.luau
+wm.on("workspace.active", function(event: ConfigWorkspaceEvent) ... end)
 ```
 
 **Auto-Float Rules (13 system apps):**
@@ -155,7 +151,7 @@ run = 'exec-and-forget sketchybar --trigger window_change'
 - Keybinding consistency across tools
 - SketchyBar callback integrity
 - Float rules completeness
-- Normalization settings
+- `hotkeys = {}` stays empty (clears the default Option shortcuts)
 - Service mode operations
 
 ### 4. SketchyBar Configuration
@@ -177,7 +173,8 @@ Development:
 ├── project.sh, ssh.sh
 
 Window Management:
-├── aerospace.sh          # Aerospace workspace indicator
+├── wm.sh                 # One interface over OmniWM and AeroSpace
+├── aerospace.sh          # Workspace indicator
 ├── space.sh              # Workspace click handler
 ├── space_window_count.sh # Window counter
 ├── create_workspace.sh   # New workspace handler
@@ -202,7 +199,7 @@ Utilities:
 - Performance bottlenecks in scripts
 - API usage and event handling
 - Helper binary compilation
-- Integration with Aerospace callbacks
+- Integration with OmniWM events
 - WiFi monitor optimization (was spawning 259,200 processes/day)
 
 ### 5. Neovim Configuration
@@ -397,7 +394,7 @@ Structure your review as follows:
 **DO NOT** suggest modifications to:
 - The `brew()` function in `.zshrc` (SketchyBar integration dependency)
 - Tmux prefix key (`Ctrl+A` is intentional)
-- Aerospace gap sizes (20px inner, 52px top is intentional for SketchyBar)
+- OmniWM / Aerospace gap sizes (20px inner, 52px top is intentional for SketchyBar)
 - Kanata config filename (must remain `kanata.kbd`)
 - Stow directory structure without explicit user request
 
@@ -417,9 +414,9 @@ Structure your review as follows:
 ~/.config/sketchybar/debug_sketchybar.sh          # Debug specific issues
 ~/.config/sketchybar/plugin_health_monitor.sh test # Health check
 
-# Aerospace
-aerospace reload-config                            # Validate config
-killall AeroSpace && open -a AeroSpace            # Full restart
+# OmniWM (reloads config on save)
+omniwmctl ping                                     # Check it is responding
+pkill -x OmniWM; sleep 1; open -a OmniWM           # Full restart
 
 # Sesh
 sesh list                                          # Check sessions

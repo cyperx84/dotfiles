@@ -141,10 +141,10 @@ ghl                        # List GitHub repos (if using GitHub CLI)
 
 ### Seamless Window & Pane Navigation
 
-**Goal**: Unified navigation across Aerospace windows and Tmux panes
+**Goal**: Unified navigation across OmniWM windows and Tmux panes
 
 ```bash
-# Aerospace Window Management (system-wide - PRIMARY)
+# OmniWM Window Management (system-wide - PRIMARY)
 Shift+Ctrl+h/j/k/l         # Focus windows
 Shift+Ctrl+Alt+h/j/k/l     # Move windows
 Ctrl+Alt+Cmd+j/k           # Resize windows (smart, context-aware)
@@ -166,13 +166,13 @@ C-a v                      # Horizontal split
 ### Layout Management
 
 ```bash
-# Aerospace Layouts (PRIMARY)
+# OmniWM Layouts (PRIMARY)
 Shift+Ctrl+e               # Toggle float/tile
-Shift+Ctrl+v               # Toggle horizontal/vertical orientation
-Shift+Ctrl+t               # Tiles layout
-Shift+Ctrl+a               # Accordion layout
+Shift+Ctrl+v               # Toggle split direction
+Shift+Ctrl+t               # Dwindle (tiling) layout
+Shift+Ctrl+a               # Full-width scrolling layout
 Shift+Ctrl+w               # Toggle fullscreen
-Shift+Ctrl+r               # Balance windows (flatten workspace tree)
+Shift+Ctrl+r               # Balance window sizes
 Shift+Alt+Cmd+r            # Enter service mode for advanced operations
 
 # Tmux Layouts
@@ -379,7 +379,7 @@ gp                         # Push changes
 | Session Management | Sesh + Tmux + FZF | Shared session names, FZF selection |
 | File Navigation | Eza + Yazi + Telescope | Consistent preview, similar interfaces |
 | Git Operations | Zsh aliases + Neogit | Quick terminal ops, detailed GUI ops |
-| Window Management | Aerospace + JankyBorders + Tmux + Neovim | Unified navigation keybinds |
+| Window Management | OmniWM + JankyBorders + Tmux + Neovim | Unified navigation keybinds |
 | Search | FZF + Telescope + ripgrep | Consistent fuzzy finding paradigm |
 | Note-Taking | Obsidian + Telescope | Cross-search capabilities |
 | AI Development | Claude Code + CodeCompanion | Multi-model validation, prompt engineering |

@@ -36,7 +36,7 @@ A curated collection of configuration files for a complete development environme
 
 ## 🌟 Features
 
-- **🪟 Tiling Window Management**: Aerospace tiling window manager
+- **🪟 Tiling Window Management**: OmniWM tiling window manager
 - **🔲 Window Borders**: JankyBorders for visual window separation
 - **🎨 Beautiful Terminal**: Ghostty with custom shaders and Starship prompt
 - **⌨️ Advanced Key Remapping**: Kanata with home row mods + Karabiner-Elements
@@ -50,7 +50,7 @@ A curated collection of configuration files for a complete development environme
 ```
 dotfiles/
 ├── mac/                 # macOS configs — stow from here (target: ~)
-│   ├── aerospace/       # Aerospace tiling window manager
+│   ├── aerospace/       # AeroSpace, the fallback window manager
 │   ├── borders/         # JankyBorders window border configuration
 │   ├── ghostty/         # Modern terminal emulator configuration
 │   ├── hammerspoon/     # Focus-follows-mouse automation
@@ -58,6 +58,7 @@ dotfiles/
 │   ├── kanata/          # Advanced keyboard remapper with home row mods
 │   ├── karabiner/       # Keyboard remapping and shortcuts
 │   ├── macos/           # Brewfile + setup.sh provisioning
+│   ├── omniwm/          # OmniWM tiling window manager
 │   ├── scripts/         # Helper + validation scripts
 │   ├── sketchybar/      # macOS menu bar replacement
 │   ├── starship/        # Cross-shell prompt themes
@@ -108,21 +109,23 @@ Installed but currently unused:
 - **Status**: ⚠️ `simple_modifications` is empty
 - Kanata is the primary keyboard remapper
 
-### 🚀 **Aerospace** - Tiling Window Manager (PRIMARY)
-macOS tiling window manager with native keybindings:
-- **Configuration**: `~/.config/aerospace/aerospace.toml` (TOML format)
-- **Auto-start**: Launches at login automatically
-- **SketchyBar Integration**: Direct workspace callbacks for seamless integration
+### 🚀 **OmniWM** - Tiling Window Manager (PRIMARY)
+macOS tiling window manager configured in Luau:
+- **Configuration**: `~/.config/omniwm/settings.luau` (gaps, workspaces) and `init.luau` (shortcuts, app rules)
+- **Auto-start**: Login item, reloads its config on save
+- **SketchyBar Integration**: A workspace event moves the highlight at once
 - **Padding**: 52px top padding for SketchyBar, 20px inner gaps
+- **Requires**: Apple Silicon, macOS 26 or later
 
 **Key Features:**
-- Native window management without external dependencies
-- Smart resize adapts to window position
+- Dwindle tiling, plus a full-width scrolling layout
 - Workspace navigation: `cmd+j/k/l` for workspaces 1-3
 - Window focus: `shift+ctrl+hjkl`
 - Window movement: `shift+ctrl+alt+hjkl`
 - Toggle fullscreen: `shift+ctrl+w`
 - Service mode: `shift+alt+cmd+r` for advanced operations
+
+**Fallback:** AeroSpace stays installed with the same shortcuts but does not start at login. The two cannot run together. To switch back: `pkill -x OmniWM; open -a AeroSpace`
 
 ### 🔲 **JankyBorders** - Window Borders
 Lightweight window border system for visual clarity:
@@ -130,14 +133,14 @@ Lightweight window border system for visual clarity:
 - **Inactive Windows**: Muted gray border (`0xff494d64`)
 - **Style**: Rounded corners, 5px width
 - **Config**: `~/.config/borders/bordersrc`
-- **Auto-start**: Via Aerospace `after-startup-command`
+- **Auto-start**: `brew services start borders`
 
 ### 📊 **SketchyBar** - Menu Bar Replacement
 Elegant and customizable macOS menu bar:
 - **Appearance**: Top position, 40px height, blur effects
 - **Font**: MonaspiceRn Nerd Font
 - **Modules**: Spaces, front app, clock, volume, battery
-- **Integration**: Aerospace workspace indicators with instant updates
+- **Integration**: OmniWM workspace indicators with instant updates
 
 ### 🪟 **Tmux** - Terminal Multiplexer
 Feature-rich terminal session management:
@@ -219,7 +222,8 @@ brew install --cask font-sketchybar-app-font      # sketchybar app icons
 
 #### System & Window Management
 ```bash
-brew install --cask nikitabobko/tap/aerospace  # Aerospace tiling window manager
+brew install --cask omniwm                     # OmniWM tiling window manager
+brew install --cask nikitabobko/tap/aerospace  # AeroSpace, the fallback (optional)
 brew tap FelixKratz/formulae && brew install borders  # JankyBorders window borders
 brew install sketchybar                     # Menu bar replacement
 brew install stow                           # Configuration management
@@ -279,7 +283,7 @@ brew install switchaudio-osx              # Audio source switcher
 For convenience, you can install all essential dependencies at once:
 ```bash
 # Essential packages only
-brew install --cask ghostty karabiner-elements font-monaspice-nerd-font font-zed-mono-nerd-font font-monaspace font-sketchybar-app-font nikitabobko/tap/aerospace
+brew install --cask ghostty karabiner-elements font-monaspice-nerd-font font-zed-mono-nerd-font font-monaspace font-sketchybar-app-font omniwm
 brew tap FelixKratz/formulae && brew install borders
 brew tap narugit/tap && brew install narugit/tap/smctemp  # M4 temperature monitoring
 brew install sketchybar stow starship tmux herdr zsh-fast-syntax-highlighting zsh-autosuggestions fzf fd bat eza zoxide ripgrep nvim git gh yazi sesh jq wget curl
@@ -305,18 +309,19 @@ brew install uv node python kubectl kubectx kubens docker switchaudio-osx kanata
    Or stow manually from the platform subdirectory if you only want the symlinks:
    ```bash
    cd ~/dotfiles/mac
-   stow zsh tmux aerospace borders sketchybar kanata karabiner sesh starship hammerspoon
+   stow zsh tmux omniwm aerospace borders sketchybar kanata karabiner sesh starship hammerspoon
    stow --no-folding ghostty               # shares ~/.config/ghostty with shared/ghostty
    stow --dir=../shared ghostty yazi       # packages shared with Omarchy
    ```
 
 3. **Start services:**
    ```bash
-   # Start Aerospace (or it will auto-start on login)
-   open -a AeroSpace
+   # Start OmniWM after stowing, so it finds the config.
+   # Close its welcome screen without applying a preset, which would overwrite the config.
+   open -a OmniWM
 
-   # Start JankyBorders (auto-starts with Aerospace, but manual start if needed)
-   borders &
+   # Start JankyBorders
+   brew services start borders
 
    # Start SketchyBar
    brew services start sketchybar
@@ -341,10 +346,11 @@ brew install uv node python kubectl kubectx kubens docker switchaudio-osx kanata
      # then activate it:
      sudo /Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager activate
      ```
-   - **Input Monitoring** — grant it to `kanata` in System Settings → Privacy &
-     Security → Input Monitoring (the remaps stay dead until you do).
-   - **Accessibility** — grant it to **AeroSpace** and **Hammerspoon** in
+   - **Input Monitoring** — grant it to `kanata` and **OmniWM** in System Settings → Privacy &
+     Security → Input Monitoring (remaps and window shortcuts stay dead until you do).
+   - **Accessibility** — grant it to **OmniWM** and **Hammerspoon** in
      System Settings → Privacy & Security → Accessibility.
+   - **Start at login** — turn it on in OmniWM's settings.
    - **Ghostty** — set as the default terminal if desired.
 
    > See the `provision-mac-twin` skill for the full fresh-Mac walkthrough,
@@ -507,8 +513,8 @@ no                    # Open notes (Obsidian)
 
 ### Essential Keybinds
 ```bash
-# Window Management (Aerospace)
-cmd+ctrl+jkl         # Switch workspaces 1-3
+# Window Management (OmniWM)
+cmd+jkl              # Switch workspaces 1-3
 shift+ctrl+hjkl      # Focus windows
 shift+ctrl+w         # Toggle fullscreen
 
@@ -533,7 +539,7 @@ sesh list                                 # Check sesh sessions (manual)
 ~/.config/sketchybar/test_sketchybar.sh   # Test SketchyBar plugins
 
 # Service Management
-killall AeroSpace && open -a AeroSpace    # Restart window manager
+pkill -x OmniWM; sleep 1; open -a OmniWM  # Restart window manager
 killall borders && borders &              # Restart window borders
 sketchybar --reload                       # Reload menu bar
 exec zsh                                  # Reload shell config
@@ -547,13 +553,14 @@ exec zsh                                  # Reload shell config
 - `ghostty/config` - Terminal appearance and behavior
 - `karabiner/karabiner.json` - Simple keyboard remapping rules
 - `kanata/kanata.kbd` - Advanced keyboard remapping with home row mods
-- `aerospace/aerospace.toml` - Aerospace window manager
+- `omniwm/settings.luau`, `omniwm/init.luau` - OmniWM window manager
+- `aerospace/aerospace.toml` - AeroSpace, the fallback window manager
 - `borders/bordersrc` - JankyBorders window borders
 - `tmux/.tmux.conf` - Terminal multiplexer setup
 - `zsh/.zshrc` - Shell configuration and aliases
 
 ### Special Features
-- **Aerospace**: Tiling window management with tiles/accordion layouts
+- **OmniWM**: Tiling window management with dwindle and scrolling layouts
 - **JankyBorders**: Visual window borders (green active, gray inactive)
 - **SketchyBar Plugins**: 40 custom status bar plugins in `sketchybar/plugins/`
 - **Starship Themes**: 5 different prompt configurations

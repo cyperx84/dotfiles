@@ -3,12 +3,12 @@
 > **Quick Navigation**
 > [Why No Conflicts](#why-no-conflicts) • [Window Management](#window-management) • [Session Workflow](#session-workflow) • [File Operations](#file-operations) • [Git Workflow](#git-workflow) • [Development Tools](#development-tools) • [Search & Navigation](#search--navigation) • [System Integration](#system-integration)
 
-A single source of truth for every keybinding and alias in this macOS setup, verified line-by-line against the live config files. Bindings are grouped by the tool that owns them — keyboard hardware (Kanata), window manager (Aerospace), multiplexer (Tmux), terminal (Ghostty), and shell (Zsh). Start with [Why No Conflicts](#why-no-conflicts) to understand how the layers stay out of each other's way; jump to any section below for the full reference.
+A single source of truth for every keybinding and alias in this macOS setup, verified line-by-line against the live config files. Bindings are grouped by the tool that owns them — keyboard hardware (Kanata), window manager (OmniWM), multiplexer (Tmux), terminal (Ghostty), and shell (Zsh). Start with [Why No Conflicts](#why-no-conflicts) to understand how the layers stay out of each other's way; jump to any section below for the full reference.
 
 ## Table of Contents
 
 - [Why No Conflicts](#why-no-conflicts) - How the keyboard / WM / tmux / nvim layers share the modifier space
-- [Window Management](#window-management) - Window focus, movement, resizing (Aerospace + Tmux)
+- [Window Management](#window-management) - Window focus, movement, resizing (OmniWM + Tmux)
 - [Session Workflow](#session-workflow) - Tmux sessions, Sesh integration, Ghostty
 - [File Operations](#file-operations) - File managers, directory navigation, listing
 - [Git Workflow](#git-workflow) - Git aliases and operations
@@ -20,12 +20,12 @@ A single source of truth for every keybinding and alias in this macOS setup, ver
 
 ## Why No Conflicts
 
-These tools stack on top of each other — a keystroke passes through Kanata, then macOS/Aerospace, then Ghostty, then Tmux, before Neovim ever sees it. Conflicts are avoided by giving each tool its own slice of the modifier space.
+These tools stack on top of each other — a keystroke passes through Kanata, then macOS/OmniWM, then Ghostty, then Tmux, before Neovim ever sees it. Conflicts are avoided by giving each tool its own slice of the modifier space.
 
 | Layer | Owner | Owns | Notes |
 |-------|-------|------|-------|
 | Hardware (produces modifiers) | **Kanata** | Caps→Esc/Ctrl, home-row mods, Tab→Hyper, Space-hold→Symbols, RCmd-hold→Numbers | Kanata **generates** the Ctrl/Alt/Cmd/Shift keycodes the other tools consume. It can't collide with them by design. |
-| Global window manager | **Aerospace** | `Cmd+letter`, `Cmd+Shift+letter`, `Shift+Ctrl+*`, `Ctrl+Alt+*`, `Cmd+Alt+Shift+*`, `Shift+Alt+*`, `Ctrl+Shift+1-9` | Heavy multi-modifier chords are reserved for global window ops + app launchers. |
+| Global window manager | **OmniWM** | `Cmd+letter`, `Cmd+Shift+letter`, `Shift+Ctrl+*`, `Ctrl+Alt+*`, `Cmd+Alt+Shift+*`, `Shift+Alt+*`, `Ctrl+Shift+1-9` | Heavy multi-modifier chords are reserved for global window ops + app launchers. |
 | Multiplexer (prefix) | **Tmux** | `C-a` then key | Gated behind the `Ctrl-A` prefix, so prefix bindings never collide with bare chords. |
 | Multiplexer (non-prefix) | **herdr** | bare `Alt+letter` | `alt+1..6` focus tabs 1-6; `alt+j/k/l/u/i/o/7/8/9` focus workspaces 1-9; `alt+s/v/c/x/w/r/q/n/b/g/e/m`, `alt+Tab`. Harpoon **vacated** this space (it lives under `<leader>h`), so herdr owns `Alt+letter` cleanly. |
 | Editor punctuation | **Neovim** | `Alt+punctuation` | `<M-;>` ClaudeCode toggle, `<M-'>` OpenCode toggle. Tmux leaves `Alt+punctuation` free. |
@@ -34,14 +34,16 @@ These tools stack on top of each other — a keystroke passes through Kanata, th
 | Shell prompt (readline) | **Zsh** | `Ctrl+letter` at prompt | `^f`, `^u`, `^p`, `jk`. Only active at the zsh prompt; mutually exclusive with nvim's same-named chords (which fire inside a buffer). |
 | Terminal host | **Ghostty** | minimal | Keeps a tiny footprint: `Ctrl+Enter` quick terminal, `Cmd+Shift+S` secure input. Deliberately **unbinds** `Ctrl+L` and `Cmd+Shift+P` so they pass through to inner tools. |
 
-> **Known shadow:** Ghostty's `Cmd+Shift+S` (`toggle_secure_input`, `config:44`) is shadowed by Aerospace's global `cmd-shift-s` (`sidecar-ipad.sh`, `aerospace.toml:139`). Aerospace wins because it intercepts globally before Ghostty sees the chord. The Ghostty bind is effectively dead.
+> **Known shadow:** Ghostty's `Cmd+Shift+S` (`toggle_secure_input`, `config:58`) is shadowed by OmniWM's global `Cmd+Shift+S` (`sidecar-ipad.sh`, `init.luau`). OmniWM wins because it intercepts globally before Ghostty sees the chord. The Ghostty bind is effectively dead.
 
 ---
 
 ## Window Management
 
-### Aerospace Window Operations (PRIMARY)
-*Source: `aerospace/.config/aerospace/aerospace.toml`*
+### OmniWM Window Operations (PRIMARY)
+*Source: `omniwm/.config/omniwm/init.luau`*
+
+> AeroSpace, the fallback, uses the same keys (`aerospace/.config/aerospace/aerospace.toml`). Where the result differs there: the scrolling layout is an accordion, join makes a nested split, and monitor moves wrap around.
 
 **Window Focus & Movement:**
 | Keybind | Action | Description |
@@ -49,30 +51,31 @@ These tools stack on top of each other — a keystroke passes through Kanata, th
 | `Shift+Ctrl+h/j/k/l` | Focus window | Move focus left/down/up/right |
 | `Shift+Ctrl+Alt+h/j/k/l` | Move window | Move window left/down/up/right |
 | `Ctrl+Alt+h/j/k/l` | Move window | Move right/up/down/left (deliberately inverted) |
-| `Cmd+Alt+Shift+h/j/k/l` | Join window | Join with left/down/up/right (main mode) |
+| `Cmd+Alt+Shift+h/j/k/l` | Join window | Join with the window left/down/up/right as a tab group |
 
 **Layout Management:**
 | Keybind | Action | Description |
 |---------|---------|-------------|
 | `Shift+Ctrl+e` | Toggle float/tile | Toggle between floating and tiling |
-| `Shift+Ctrl+v` | Toggle orientation | Toggle horizontal/vertical layout |
-| `Shift+Ctrl+t` | Tiles layout | Switch to tiles layout |
-| `Shift+Ctrl+a` | Accordion layout | Switch to accordion layout |
+| `Shift+Ctrl+v` | Toggle split | Toggle horizontal/vertical split |
+| `Shift+Ctrl+t` | Dwindle layout | Switch to dwindle tiling |
+| `Shift+Ctrl+a` | Scrolling layout | Full-width windows, one at a time |
 | `Shift+Alt+t` | Float toggle | Toggle floating/tiling layout |
 | `Shift+Ctrl+q` | Float toggle | Toggle floating/tiling layout (same as `Shift+Alt+t`) |
 | `Shift+Ctrl+w` | Fullscreen | Toggle fullscreen mode |
-| `Shift+Ctrl+r` | Balance | Flatten workspace tree (reset layout) |
+| `Shift+Ctrl+r` | Balance | Balance window sizes |
 
 **Window Resizing:**
 | Keybind | Action | Description |
 |---------|---------|-------------|
-| `Ctrl+Alt+Cmd+j` | Resize smaller | Make window smaller (smart, context-aware) |
-| `Ctrl+Alt+Cmd+k` | Resize larger | Make window larger (smart, context-aware) |
+| `Ctrl+Alt+Cmd+j` | Resize smaller | Make window smaller |
+| `Ctrl+Alt+Cmd+k` | Resize larger | Make window larger |
 
 **Workspace Navigation:**
 | Keybind | Action | Description |
 |---------|---------|-------------|
 | `Cmd+j/k/l/u/i/o` | Focus workspace | Switch to workspace 1/2/3/4/5/6 (homerow) |
+| `Cmd+7/8/9` | Focus workspace | Switch to workspace 7/8/9 |
 | `Ctrl+Shift+1-9` | Focus workspace 1-9 | Switch to workspace by number |
 | `Shift+Ctrl+n/p` | Next/prev workspace | Navigate to next/previous workspace |
 
@@ -86,7 +89,7 @@ These tools stack on top of each other — a keystroke passes through Kanata, th
 **Display Management:**
 | Keybind | Action | Description |
 |---------|---------|-------------|
-| `Shift+Alt+s/g` | Move display | Move window to previous/next monitor (wrap-around) |
+| `Shift+Alt+s/g` | Move display | Move window to the left/right monitor; focus follows |
 
 **App Launchers:**
 | Keybind | Launches | Description |
@@ -104,17 +107,17 @@ These tools stack on top of each other — a keystroke passes through Kanata, th
 | `Cmd+Shift+j` | Discord | Open Discord |
 | `Cmd+Shift+i` | iPhone Mirroring | Open iPhone Mirroring |
 | `Cmd+Shift+m` | Messages | Open Messages |
-| `Cmd+Shift+s` | Sidecar | Run `~/dotfiles/scripts/sidecar-ipad.sh` |
+| `Cmd+Shift+s` | Sidecar | Run `~/dotfiles/mac/scripts/sidecar-ipad.sh` |
 | `Cmd+Shift+o` | Obsidian | Open Obsidian |
 
-**Service Mode** (`Shift+Alt+Cmd+r` to enter):
+**Service Mode** (`Shift+Alt+Cmd+r` to enter, runs one key then exits):
 | Keybind | Action | Description |
 |---------|---------|-------------|
-| `Esc` | Reload & exit | Reload config and return to main mode |
-| `r` | Reset layout | Flatten workspace tree and exit |
-| `f` | Toggle float | Toggle floating/tiling and exit |
-| `Backspace` | Close others | Close all windows except current and exit |
-| `Shift+Ctrl+Alt+h/j/k/l` | Join pane | Join with left/down/up/right and exit |
+| `Esc` | Exit | Return to normal (config reloads on save) |
+| `r` | Balance | Balance window sizes |
+| `f` | Toggle float | Toggle floating/tiling |
+| `Backspace` | Close others | Close the other windows on this workspace |
+| `h/j/k/l` | Join window | Join with the window left/down/up/right as a tab group |
 
 ### Tmux Pane & Window Navigation
 *Source: `tmux/.tmux.conf`*
@@ -211,7 +214,7 @@ Mirrors the tmux layout above so muscle memory carries over. Herdr is a separate
 | Keybind | Action | Description |
 |---------|---------|-------------|
 | `Ctrl+Enter` | Quick terminal | Toggle the global quick terminal (`global:` scope) |
-| `Cmd+Shift+S` | Secure input | Toggle secure input mode (**shadowed** by Aerospace `cmd-shift-s`) |
+| `Cmd+Shift+S` | Secure input | Toggle secure input mode (**shadowed** by OmniWM `Cmd+Shift+S`) |
 | `Ctrl+L` | *(unbound)* | Default clear-screen disabled — passes through to inner tools |
 | `Cmd+Shift+P` | *(unbound)* | Default command palette disabled — passes through to inner tools |
 
@@ -474,7 +477,7 @@ Audio:                ao (output), ai (input), as (status)
 ```
 
 ### Integration Points
-- **Aerospace + Tmux**: Global window management (Aerospace) and in-terminal pane/session management (Tmux) on separate modifier namespaces.
+- **OmniWM + Tmux**: Global window management (OmniWM) and in-terminal pane/session management (Tmux) on separate modifier namespaces.
 - **Sesh + Tmux**: `M-Space` switcher and `M-p` last-session, backed by the `sl`/`sc` shell helpers.
 - **FZF + Multiple**: Fuzzy finding across files, sessions, and directories.
 - **vim-tmux-navigator**: `Ctrl+h/j/k/l` unifies tmux pane and Neovim split navigation.

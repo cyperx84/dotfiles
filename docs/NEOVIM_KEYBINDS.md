@@ -16,6 +16,6 @@ keymap change and its documentation land in one commit.
 ## What still lives here
 
 [`KEYBINDS.md`](KEYBINDS.md) — the cross-tool arbitration table: which layer owns
-which modifier across herdr, Neovim, kanata and AeroSpace. That one belongs in
+which modifier across herdr, Neovim, kanata and OmniWM. That one belongs in
 dotfiles because it is about the seams between tools, and no single tool's repo
 can own it.

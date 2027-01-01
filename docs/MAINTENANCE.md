@@ -22,7 +22,7 @@ sesh list                                           # Sesh sessions (manual chec
 
 # Quick service status check
 brew services list | grep sketchybar
-pgrep -l AeroSpace  # Check Aerospace status
+pgrep -lx OmniWM    # Check OmniWM status
 pgrep -l borders    # Check JankyBorders status
 ```
 
@@ -89,7 +89,7 @@ cd ~/.config/sketchybar/helper && make clean && make
 **Start Services**:
 ```bash
 # Window management (Application, not Homebrew service)
-open -a AeroSpace
+open -a OmniWM
 
 # Window borders
 borders &
@@ -98,7 +98,7 @@ borders &
 brew services start sketchybar
 
 # Check status
-pgrep -l AeroSpace
+pgrep -lx OmniWM
 pgrep -l borders
 brew services list | grep sketchybar
 ```
@@ -106,18 +106,18 @@ brew services list | grep sketchybar
 **Restart Services** (after config changes):
 ```bash
 # Individual restarts
-killall AeroSpace && open -a AeroSpace  # Aerospace restarts and validates config
+pkill -x OmniWM; sleep 1; open -a OmniWM  # Only if it is hung; config reloads on save
 killall borders && borders &             # Restart window borders
 brew services restart sketchybar
 
 # Quick reload (within active session)
-aerospace reload-config          # Reload Aerospace config
+# OmniWM reloads its config on save
 sketchybar --reload              # SketchyBar only
 ```
 
 **Stop Services**:
 ```bash
-killall AeroSpace                # Stop Aerospace
+pkill -x OmniWM                  # Stop OmniWM
 killall borders                  # Stop borders
 brew services stop sketchybar
 ```
@@ -137,12 +137,10 @@ tmux source-file ~/.tmux.conf
 exec zsh
 # or: source ~/.zshrc
 
-# Aerospace
-# Auto-validates on startup - just restart to validate
-killall AeroSpace && open -a AeroSpace
-# Or reload config without full restart:
-aerospace reload-config
-# Check Console.app for "AeroSpace" if errors occur
+# OmniWM
+# Reloads on save, no command needed. Check it is responding:
+omniwmctl ping
+# Check Console.app for "OmniWM" if errors occur
 ```
 
 ---
@@ -153,27 +151,33 @@ aerospace reload-config
 
 **Window Management Issues**:
 ```bash
-# 1. Check if Aerospace is running
-pgrep -l AeroSpace
+# 1. Check OmniWM is running and responding
+pgrep -lx OmniWM
+omniwmctl ping
+# It will not manage windows while AeroSpace is running
+pgrep -lx AeroSpace
 
 # 2. Check if borders is running
 pgrep -l borders
 
 # 3. Check permissions
-# System Preferences > Security & Privacy > Accessibility
-# Ensure AeroSpace.app has permissions
+# System Settings > Privacy & Security
+# OmniWM needs both Accessibility and Input Monitoring
 
-# 4. Restart Aerospace (validates config on startup)
-killall AeroSpace && open -a AeroSpace
+# 4. Restart OmniWM
+pkill -x OmniWM; sleep 1; open -a OmniWM
 
 # 5. Restart borders
 killall borders && borders &
 
-# 6. Check Aerospace logs (if issues occur)
-# Open Console.app and filter for "AeroSpace"
+# 6. Check OmniWM logs (if issues occur)
+# Open Console.app and filter for "OmniWM"
 
-# 7. Verify configuration file exists
-ls -la ~/.config/aerospace/aerospace.toml
+# 7. Verify configuration files exist
+ls -la ~/.config/omniwm/
+
+# 8. Fall back to AeroSpace
+pkill -x OmniWM; open -a AeroSpace
 ```
 
 **SketchyBar Issues**:
@@ -330,8 +334,7 @@ cd ~/dotfiles && git pull
 # 2. Re-stow configurations
 stow -R */  # Restow all configurations
 
-# 3. Restart services
-killall AeroSpace && open -a AeroSpace
+# 3. Restart services (OmniWM reloads its config by itself)
 brew services restart sketchybar
 
 # 4. Reload shell
@@ -364,12 +367,13 @@ stow --adopt component_name  # Adopt existing files
 **Symptoms**: Keybinds not responding, windows not tiling
 **Solutions**:
 1. **Check Accessibility Permissions**:
-   - System Preferences > Security & Privacy > Accessibility
-   - Add and enable `AeroSpace.app`
+   - System Settings > Privacy & Security
+   - Enable OmniWM under both Accessibility and Input Monitoring
+   - Quit AeroSpace if it is running; OmniWM will not run alongside it
 
-2. **Restart Aerospace**:
+2. **Restart OmniWM**:
    ```bash
-   killall AeroSpace && open -a AeroSpace
+   pkill -x OmniWM; sleep 1; open -a OmniWM
    ```
 
 3. **Restart JankyBorders** (if borders not showing):
@@ -378,9 +382,14 @@ stow --adopt component_name  # Adopt existing files
    ```
 
 4. **Check Configuration**:
-   - Aerospace validates config on startup
-   - Check Console.app for "AeroSpace" errors if issues occur
-   - Verify config file: `~/.config/aerospace/aerospace.toml`
+   - Check Console.app for "OmniWM" errors if issues occur
+   - Verify config files: `~/.config/omniwm/settings.luau` and `init.luau`
+   - `git diff mac/omniwm` shows anything OmniWM's settings window changed
+
+5. **Fall back to AeroSpace**:
+   ```bash
+   pkill -x OmniWM; open -a AeroSpace
+   ```
 
 ### ❌ SketchyBar Not Displaying
 
@@ -521,7 +530,7 @@ Log tells you which permission is currently missing:
 **If everything breaks**:
 ```bash
 # 1. Stop all services
-killall AeroSpace
+pkill -x OmniWM
 killall borders
 brew services stop sketchybar
 
@@ -530,11 +539,11 @@ cp -r ~/.config ~/.config.backup.$(date +%Y%m%d)
 
 # 3. Re-stow from scratch
 cd ~/dotfiles/mac
-stow -D zsh tmux ghostty aerospace borders sketchybar kanata karabiner sesh starship hammerspoon
-stow zsh tmux ghostty aerospace borders sketchybar kanata karabiner sesh starship hammerspoon
+stow -D zsh tmux ghostty omniwm aerospace borders sketchybar kanata karabiner sesh starship hammerspoon
+stow zsh tmux ghostty omniwm aerospace borders sketchybar kanata karabiner sesh starship hammerspoon
 
 # 4. Restart services
-open -a AeroSpace
+open -a OmniWM
 borders &
 brew services start sketchybar
 
@@ -557,8 +566,8 @@ git reset --hard <commit_hash>
 
 # 2. Re-stow
 cd ~/dotfiles/mac
-stow -D zsh tmux ghostty aerospace borders sketchybar kanata karabiner sesh starship hammerspoon
-stow zsh tmux ghostty aerospace borders sketchybar kanata karabiner sesh starship hammerspoon
+stow -D zsh tmux ghostty omniwm aerospace borders sketchybar kanata karabiner sesh starship hammerspoon
+stow zsh tmux ghostty omniwm aerospace borders sketchybar kanata karabiner sesh starship hammerspoon
 
 # 3. Restart services and validate
 ```

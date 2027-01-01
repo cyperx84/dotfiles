@@ -165,4 +165,4 @@ fi
 echo
 echo "Done. Restart services: OmniWM → borders → SketchyBar"
 echo "  killall OmniWM; open -a OmniWM  (first run: grant Accessibility + Input Monitoring, skip the presets, turn on start at login)"
-echo "  sketchybar --reload"
+echo "  brew services start borders; brew services start sketchybar"

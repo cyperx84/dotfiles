@@ -13,59 +13,51 @@ This document provides comprehensive documentation for all 15+ components in the
 
 ## Window Management
 
-### 🚀 Aerospace - Tiling Window Manager
+### 🚀 OmniWM - Tiling Window Manager
 **Purpose**: macOS tiling window manager with native keybindings
 **Status**: ✅ Active (PRIMARY)
-**Dependencies**: None (self-contained)
+**Dependencies**: Apple Silicon, macOS 26 or later; Accessibility and Input Monitoring permissions
 
 **Key Files**:
-- `aerospace/.config/aerospace/aerospace.toml` - Complete configuration
+- `omniwm/.config/omniwm/settings.luau` - Gaps, workspaces, layout defaults
+- `omniwm/.config/omniwm/init.luau` - Shortcuts, app rules, SketchyBar hook
+- `sketchybar/.config/sketchybar/plugins/wm.sh` - One interface over OmniWM and AeroSpace
 
 **Configuration Highlights**:
-```toml
-# Tiles layout
-default-root-container-layout = 'tiles'
+```lua
+-- settings.luau
+general = { defaultLayoutType = "dwindle", ipcEnabled = true }, -- omniwmctl needs IPC
+gaps = { size = 20, outer = { left = 20, right = 20, bottom = 20, top = 52 } }, -- top: SketchyBar
+hotkeys = {}, -- clears OmniWM's default Option shortcuts
 
-# Auto-start on login
-start-at-login = true
-
-# SketchyBar integration
-exec-on-workspace-change = ['/bin/bash', '-c',
-    "sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE"
-]
-
-# Chrome auto-routing to workspace 5
-[[on-window-detected]]
-if.app-id = 'com.google.Chrome'
-run = 'move-node-to-workspace 5'
-
-# Gaps configuration
-[gaps]
-    inner.horizontal = 20
-    inner.vertical = 20
-    outer.top = 52  # SketchyBar padding
+-- init.luau
+bind("Control+Shift+H", cmd.focus("left"))
+wm.rule({ bundleId = "com.hnc.Discord", assignToWorkspace = "4", assignToWorkspaceForAllWindows = true })
 ```
 
 **Integration Points**:
-- **SketchyBar**: Direct workspace callbacks + window change events for instant updates
-- **JankyBorders**: Auto-started via `after-startup-command`
-- **Native Keybindings**: All hotkeys defined in aerospace.toml (no external daemon)
-- **Automatic**: Launches at login, validates config on startup
+- **SketchyBar**: `workspace.active` event runs `highlight_space.sh`; window counts refresh on a 5s poll
+- **Hammerspoon and agent_jump**: Go through `wm.sh`, so they work with either window manager
+- **Automatic**: Login item, reloads its config on save
+
+**Settings window**: OmniWM's settings window writes to `settings.luau`, which is a symlink into this repo. Changes made there show up as uncommitted. Applying a welcome-screen preset overwrites the file.
 
 **Key Features**:
-- **Tiles/Accordion Layouts**: Standard tiling window layouts
-- **Smart Resize**: Context-aware window resizing
+- **Dwindle layout**: Each new window splits the space in half
+- **Scrolling layout**: Full-width windows, one at a time (`shift+ctrl+a`, back with `shift+ctrl+t`)
+- **Tab groups**: `cmd+alt+shift+hjkl` joins windows
 - **Service Mode**: Advanced operations mode (`shift+alt+cmd+r`)
-- **Normalization**: Automatic container flattening and orientation handling
-- **CLI**: `aerospace` command
+- **CLI**: `omniwmctl` command
 
 **Service Management**:
 ```bash
-open -a AeroSpace                         # Start
-killall AeroSpace && open -a AeroSpace    # Restart
-aerospace reload-config                   # Reload config only
-aerospace list-workspaces --focused       # Check focused workspace
+open -a OmniWM                                # Start
+pkill -x OmniWM; sleep 1; open -a OmniWM      # Restart
+omniwmctl ping                                # Check it is responding
+omniwmctl query workspaces --format table     # List workspaces
 ```
+
+**Fallback**: AeroSpace (`aerospace/.config/aerospace/aerospace.toml`) has the same shortcuts and stays installed, but does not start at login. The two cannot run together. To switch back: `pkill -x OmniWM; open -a AeroSpace`
 
 **Common Operations**: See [KEYBINDS.md - Window Management](KEYBINDS.md#window-management)
 
@@ -90,26 +82,26 @@ borders "${options[@]}"
 ```
 
 **Integration Points**:
-- **Aerospace**: Auto-started via `after-startup-command`
+- **Auto-start**: Homebrew service (`brew services start borders`)
 - **Visual**: Provides clear window boundaries
 
 **Service Management**:
 ```bash
-borders                          # Start
-killall borders && borders &     # Restart
+brew services start borders      # Start
+brew services restart borders    # Restart
 pgrep -l borders                 # Check if running
 ```
 
 ### 📊 SketchyBar - Menu Bar Replacement
 **Purpose**: Customizable macOS menu bar with system information
 **Status**: ✅ Active
-**Dependencies**: Aerospace for workspace information, various system tools
+**Dependencies**: OmniWM for workspace information, various system tools
 
 **Key Files**:
 - `sketchybar/.config/sketchybar/sketchybarrc` - Lua entry point and SbarLua bootstrap
 - `sketchybar/.config/sketchybar/init.lua` - Main module loader
 - `sketchybar/.config/sketchybar/items/` - 21 Lua item modules
-- `sketchybar/.config/sketchybar/plugins/` - 33 shell runtime helpers
+- `sketchybar/.config/sketchybar/plugins/` - Shell runtime helpers
 - `sketchybar/.config/sketchybar/helper/` - C system-metrics helper
 
 **Architecture**:
@@ -118,15 +110,16 @@ sketchybar/
 ├── sketchybarrc          # Loads SbarLua and starts the event loop
 ├── init.lua              # Loads bar, defaults, bootstrap, and items
 ├── items/                # Declarative Lua item definitions
-│   ├── spaces.lua        # Aerospace workspaces and event subscription
+│   ├── spaces.lua        # Workspaces and event subscription
 │   ├── agents.lua        # AI-agent status items
 │   ├── cpu.lua           # C-helper-backed CPU graphs
 │   └── ...               # Battery, network, volume, calendar, etc.
 ├── plugins/              # Shell helpers called by Lua items
 │   ├── refresh_spaces.sh # Batched workspace refresh
+│   ├── wm.sh             # Talks to OmniWM or AeroSpace
 │   ├── agents_lib.sh     # Shared agent-status logic
 │   ├── temperature.sh    # M4-aware thermal reading
-│   └── ...               # 30 additional focused helpers
+│   └── ...               # Additional focused helpers
 └── helper/               # Compiled system-metrics helper source
 ```
 
@@ -469,7 +462,7 @@ function brew() {
 
 **Cross-Tool Integration Points**:
 
-1. **Window Management**: Aerospace ↔ JankyBorders ↔ SketchyBar
+1. **Window Management**: OmniWM ↔ JankyBorders ↔ SketchyBar
 2. **Terminal Stack**: Ghostty ↔ Tmux ↔ Zsh ↔ Starship
 3. **Session Management**: Sesh ↔ Tmux ↔ FZF
 4. **Development**: Neovim ↔ Tmux ↔ Git ↔ File Managers
@@ -480,10 +473,10 @@ All components use GNU Stow for deployment:
 ```bash
 # Deploy macOS components
 cd ~/dotfiles/mac
-stow zsh tmux ghostty aerospace borders sketchybar kanata karabiner sesh starship hammerspoon
+stow zsh tmux ghostty omniwm aerospace borders sketchybar kanata karabiner sesh starship hammerspoon
 
 # Deploy individual components
-stow ghostty aerospace sketchybar # etc.
+stow ghostty omniwm sketchybar # etc.
 
 # Remove components
 stow -D component_name
@@ -495,9 +488,10 @@ stow -D component_name
 
 | Component | Status | Dependencies | Integration Level |
 |-----------|--------|--------------|------------------|
-| **Aerospace** | ✅ Active | None | Core (Window Management) |
-| **JankyBorders** | ✅ Active | Aerospace | Medium (Visual Enhancement) |
-| **SketchyBar** | ✅ Active | Aerospace, System Tools | High (System Info) |
+| **OmniWM** | ✅ Active | None | Core (Window Management) |
+| **AeroSpace** | 💤 Fallback | None | Installed, not started at login |
+| **JankyBorders** | ✅ Active | None | Medium (Visual Enhancement) |
+| **SketchyBar** | ✅ Active | OmniWM, System Tools | High (System Info) |
 | **Ghostty** | ✅ Active | Fonts | Core (Terminal) |
 | **Tmux** | ✅ Active | Plugins | High (Session Management) |
 | **Zsh** | ✅ Active | Many CLI Tools | High (Shell Environment) |
