@@ -3,7 +3,7 @@ set -e
 
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
 STOW_TARGET="$HOME"
-PACKAGES=(zsh tmux ghostty aerospace borders sketchybar kanata karabiner sesh starship hammerspoon herdr)
+PACKAGES=(zsh tmux ghostty omniwm aerospace borders sketchybar kanata karabiner sesh starship hammerspoon herdr)
 SHARED_PACKAGES=(ghostty yazi)  # from ../shared, stowed after PACKAGES
 
 echo "==================================="
@@ -163,6 +163,6 @@ else
 fi
 
 echo
-echo "Done. Restart services: AeroSpace → borders → SketchyBar"
-echo "  killall AeroSpace && open -a AeroSpace"
+echo "Done. Restart services: OmniWM → borders → SketchyBar"
+echo "  killall OmniWM; open -a OmniWM  (first run: grant Accessibility + Input Monitoring, skip the presets, turn on start at login)"
 echo "  sketchybar --reload"

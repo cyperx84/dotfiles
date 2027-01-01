@@ -133,16 +133,15 @@ focus_tmux_target() {
 
   # If you're already in a Ghostty window, the switch above brought the agent to
   # you -- nothing more to do. Otherwise (pressed from a browser, etc.) bring a
-  # Ghostty window forward via aerospace, which switches to its workspace without
-  # spawning a phantom window. Prefer one on the current workspace, else any.
-  focused=$(aerospace list-windows --focused --format '%{app-bundle-id}' 2>/dev/null)
+  # Ghostty window forward via the window manager, which switches to its workspace
+  # without spawning a phantom window. Prefer one on the current workspace, else any.
+  local wm="$HOME/.config/sketchybar/plugins/wm.sh" wins
+  focused=$("$wm" focused-app)
   [ "$focused" = "com.mitchellh.ghostty" ] && return
 
-  # (`--all` can't be combined with --app-bundle-id, so filter with awk instead.)
-  cur_ws=$(aerospace list-workspaces --focused 2>/dev/null)
-  gwin=$(aerospace list-windows --all --format '%{window-id}|%{app-bundle-id}|%{workspace}' 2>/dev/null \
-         | awk -F'|' -v ws="$cur_ws" '$2=="com.mitchellh.ghostty" && $3==ws {print $1; exit}')
-  [ -z "$gwin" ] && gwin=$(aerospace list-windows --all --format '%{window-id}|%{app-bundle-id}' 2>/dev/null \
-         | awk -F'|' '$2=="com.mitchellh.ghostty"{print $1; exit}')
-  [ -n "$gwin" ] && aerospace focus --window-id "$gwin" 2>/dev/null
+  cur_ws=$("$wm" focused)
+  wins=$("$wm" windows | awk -F'\t' '$3=="com.mitchellh.ghostty"')
+  gwin=$(awk -F'\t' -v ws="$cur_ws" '$4==ws {print $1; exit}' <<<"$wins")
+  [ -z "$gwin" ] && gwin=$(head -n 1 <<<"$wins" | cut -f1)
+  [ -n "$gwin" ] && "$wm" focus "$gwin"
 }

@@ -206,9 +206,9 @@ sketchybar --update
 # fi
 # "$PLUGIN_DIR/wifi_monitor.sh" >/dev/null 2>&1 &
 
-# Trigger initial workspace highlight (Aerospace is the only active WM)
+# Trigger initial workspace highlight
 /bin/bash -c '
-  workspace=$(aerospace list-workspaces --focused 2>/dev/null)
+  workspace=$(~/.config/sketchybar/plugins/wm.sh focused)
   [[ -z "$workspace" ]] && workspace="1"
   sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE="$workspace"
 ' &

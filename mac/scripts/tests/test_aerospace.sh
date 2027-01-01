@@ -111,10 +111,10 @@ fi
 
 echo -e "\n--- Auto-Start Configuration ---"
 
-if grep -q "start-at-login.*=.*true" "$AEROSPACE_CONF" 2>/dev/null; then
-    print_success "Auto-start enabled"
+if grep -q "^start-at-login.*=.*false" "$AEROSPACE_CONF" 2>/dev/null; then
+    print_success "Auto-start off (OmniWM starts at login instead)"
 else
-    print_warning "Auto-start may not be enabled"
+    print_warning "Auto-start is on; OmniWM will not run alongside AeroSpace"
 fi
 
 # ============================================================================

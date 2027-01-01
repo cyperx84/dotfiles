@@ -168,6 +168,8 @@ brew "steipete/tap/songsee", trusted: true
 # WhatsApp CLI built on whatsmeow
 # Command-line interface for 1Password
 cask "1password-cli"
+# OmniWM is the tiling window manager; AeroSpace below is kept as the fallback
+cask "omniwm"
 # AeroSpace is an i3-like tiling window manager for macOS
 cask "nikitabobko/tap/aerospace"
 # CLI for the Claude Platform

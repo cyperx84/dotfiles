@@ -85,7 +85,8 @@ require("hs.ipc")
 
 local HERDR_PICKER = os.getenv("HOME") .. "/dotfiles/mac/scripts/herdr-picker.sh"
 local HERDR = "/opt/homebrew/bin/herdr"
-local AEROSPACE = "/opt/homebrew/bin/aerospace"
+-- Talks to whichever window manager is running (OmniWM or AeroSpace).
+local WM = os.getenv("HOME") .. "/.config/sketchybar/plugins/wm.sh"
 
 local function herdrWindow()
   local app = hs.application.get("Ghostty")
@@ -97,21 +98,21 @@ local function herdrWindow()
   return nil
 end
 
--- Find which aerospace workspace holds the herdr window, then switch to it.
+-- Find which workspace holds the herdr window, then switch to it.
 -- Returns true on success (window exists and we switched/focused).
 local function focusHerdrWorkspace(win)
   if not win then return false end
   local title = win:title() or ""
   if title ~= "herdr" and not title:match("^herdr%s") then return false end
 
-  local ok, out = pcall(hs.execute, AEROSPACE .. " list-windows --all --format '%{app-pid} %{workspace} %{window-title}'")
+  local ok, out = pcall(hs.execute, WM .. " windows")
   if not ok or not out then return false end
   for line in out:gmatch("[^\n]+") do
-    local wpid, ws, wtitle = line:match("^(%d+)%s+(%S+)%s+(.*)$")
+    local wpid, ws, wtitle = line:match("^[^\t]*\t(%d+)\t[^\t]*\t([^\t]*)\t(.*)$")
     if wpid and wtitle and (wtitle == "herdr" or wtitle:match("^herdr%s")) then
-      local sw = pcall(hs.execute, AEROSPACE .. " workspace " .. ws)
+      local sw = pcall(hs.execute, WM .. " workspace " .. ws)
       if sw then
-        -- Let aerospace finish the workspace switch before focusing the
+        -- Let the window manager finish the workspace switch before focusing the
         -- window, otherwise focus can land before the space is visible.
         hs.timer.doAfter(0.1, function() win:focus() end)
         return true

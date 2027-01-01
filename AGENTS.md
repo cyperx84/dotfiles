@@ -40,7 +40,10 @@ Provision a fresh Mac with `mac/bootstrap.sh`; on Omarchy run the idempotent
 mac/zsh/.zshrc                                       # Shell: aliases, functions, keybinds
 mac/starship/.config/starship/starship.toml         # Shell prompt (active config)
 ~/.config/nvim/lua/keymaps.lua                       # Neovim keybinds (standalone repo)
-mac/aerospace/.config/aerospace/aerospace.toml       # Window manager
+mac/omniwm/.config/omniwm/settings.luau              # Window manager: gaps, workspaces (OmniWM's settings window rewrites this file)
+mac/omniwm/.config/omniwm/init.luau                  # Window manager: keybinds, app rules, SketchyBar hook
+mac/aerospace/.config/aerospace/aerospace.toml       # Fallback window manager, not started at login
+mac/sketchybar/.config/sketchybar/plugins/wm.sh      # One interface over OmniWM/AeroSpace for the bar and Hammerspoon
 mac/borders/.config/borders/bordersrc                # Window borders
 mac/ghostty/.config/ghostty/config                   # Terminal
 mac/sketchybar/.config/sketchybar/sketchybarrc       # Menu bar
@@ -110,7 +113,7 @@ omarchy/.stowrc                                     # Targets $HOME
 
 1. **DO NOT** modify without explicit request:
    - `mac/zsh/.zshrc` `brew()` function — removing `sketchybar --trigger brew_update` breaks menu bar
-   - Aerospace keybindings — carefully designed layout
+   - OmniWM / Aerospace keybindings — carefully designed layout
    - Stow directory structure — breaking symlinks breaks the entire setup
 
 2. **DO NOT** create new documentation files unless explicitly requested
@@ -118,7 +121,7 @@ omarchy/.stowrc                                     # Targets $HOME
 3. **DO NOT** change:
    - Kanata config filename (`kanata.kbd` is correct on macOS, NOT `config.kbd`)
    - Tmux prefix (`Ctrl+A` is intentional, not `Ctrl+B`)
-   - Aerospace gap sizes (20px inner, 52px top is required for SketchyBar)
+   - OmniWM / Aerospace gap sizes (20px inner, 52px top is required for SketchyBar)
 
 4. **DO NOT** `brew unpin kanata` — it is pinned on purpose. herdr is stock Homebrew and unpinned; `brew upgrade` keeps it current
 
@@ -132,14 +135,14 @@ omarchy/.stowrc                                     # Targets $HOME
 - Test stow changes before applying, from the correct platform subdir:
   - macOS: `cd ~/dotfiles/mac && stow -nv <component>`
   - Omarchy: `cd ~/dotfiles/omarchy && stow -nv <component>`
-- After changes reload/restart in order: Aerospace (`aerospace reload-config`) → borders → sketchybar
+- After changes reload/restart in order: OmniWM (reloads its config on save) → borders → sketchybar
 - `open` passes the caller's environment to the app. From a herdr/agent pane, never launch Ghostty with a bare `open`; use `env -i HOME="$HOME" USER="$USER" PATH=/usr/bin:/bin open -a Ghostty`
 - Nvim is a **standalone repo** at `~/.config/nvim` (github.com/cyperx84/nvim) — commit/push directly from there, no dotfiles pointer to update
 
 ## 🏗️ Architecture Overview
 
 GNU Stow-managed monorepo (macOS + Omarchy):
-- **macOS — Window mgmt**: Aerospace (tiling, PRIMARY) → JankyBorders (borders) → SketchyBar (menu bar, Lua config + shell plugins)
+- **macOS — Window mgmt**: OmniWM (tiling, PRIMARY; Aerospace kept as fallback, the two cannot run together) → JankyBorders (borders) → SketchyBar (menu bar, Lua config + shell plugins)
 - **macOS — Terminal stack**: Ghostty → Herdr (agent multiplexer, Ctrl+A, PRIMARY) → Zsh → Starship (prompt); Tmux kept as backup only — don't extend it, extend herdr
 - **macOS — Input**: Kanata (ACTIVE, LaunchDaemon) — Karabiner DriverKit pinned to 6.6.0 in `mac/kanata/.config/kanata/install_kanata_macos.sh:25` (kanata 1.11.x speaks the v6 VirtualHID socket protocol)
 - **macOS — Automation**: Hammerspoon (ACTIVE) — focus-follows-mouse, the alt+e herdr summon, and hiding SketchyBar while WoW is frontmost
@@ -151,8 +154,8 @@ GNU Stow-managed monorepo (macOS + Omarchy):
 ## 🔧 Service Management (macOS)
 
 ```bash
-aerospace reload-config                                    # Apply Aerospace config changes (no restart needed)
-killall AeroSpace && open -a AeroSpace                     # Full restart, only if it is hung or updated
+omniwmctl ping                                             # OmniWM alive? Config reloads on save, no command needed
+pkill -x OmniWM; open -a AeroSpace                         # Fall back to AeroSpace
 killall borders && borders &                               # Restart borders
 sketchybar --reload                                        # Reload SketchyBar
 sudo launchctl kickstart -k system/com.example.kanata      # Restart Kanata
@@ -181,9 +184,9 @@ exec bash                                                  # Reload shell
 - **herdr is Homebrew's stock build**: `/opt/homebrew/bin/herdr` links to `../Cellar/herdr/<version>/bin/herdr`, unpinned, `[update] version_check = true`, listed at `mac/macos/Brewfile:228`. The old `feat/client-focus` fork (cross-machine sesh-bro jump) was dropped 2026-12-06; its notes and switcher script are in `docs/archive/`. Config must stay stock-valid: `herdr config check` should print `config: ok`
 - **Hammerspoon** (`mac/hammerspoon/.hammerspoon/init.lua`) does three things:
   - *Focus-follows-mouse* — polls every 50ms via the Accessibility API, with explicit guards so it does NOT steal focus from dialogs/sheets/System Settings or the emoji picker
-  - *alt+e herdr summon* (`init.lua:180`+) — switches to the Aerospace workspace holding the herdr Ghostty window, then posts the alt+e chord at the app to toggle the sesh-bro picker. Depends on `mac/scripts/herdr-picker.sh`, `/opt/homebrew/bin/aerospace`, `/opt/homebrew/bin/herdr`, and the `keys.command` alt+e binding in `mac/herdr/.config/herdr/config.toml` — rebind there and this must follow
+  - *alt+e herdr summon* (`init.lua:180`+) — switches to the workspace holding the herdr Ghostty window, then posts the alt+e chord at the app to toggle the sesh-bro picker. Depends on `mac/scripts/herdr-picker.sh`, `wm.sh`, `/opt/homebrew/bin/herdr`, and the `keys.command` alt+e binding in `mac/herdr/.config/herdr/config.toml` — rebind there and this must follow
   - *WoW bar hide* — an app watcher sets `sketchybar --bar hidden=on` while WoW (process `Wow`) is frontmost
-  - Needs Accessibility permission; touch carefully — it interacts with Aerospace focus
+  - Needs Accessibility permission; touch carefully — it interacts with window manager focus
 
 ## 📋 Code Style
 

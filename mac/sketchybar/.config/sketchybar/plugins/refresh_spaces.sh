@@ -21,8 +21,9 @@ fi
 mkdir "$LOCKDIR" 2>/dev/null || exit 0
 trap 'rmdir "$LOCKDIR" 2>/dev/null' EXIT
 
-# Window-manager detect (AeroSpace or HyprSpace).
-if pgrep -x "HyprSpace" >/dev/null 2>&1; then WM="hyprspace"; else WM="aerospace"; fi
+# Which window manager is running (OmniWM or AeroSpace).
+WM_SH="$CONFIG_DIR/plugins/wm.sh"
+WM="$("$WM_SH" name)"
 
 # Self-heal the AeroSpace CLI socket. AeroSpace binds it once at launch and never
 # recreates it, so if something deletes it from /tmp every CLI call fails until
@@ -46,9 +47,9 @@ fi
 # ~minute), piled up stuck server connections, and dragged the WM. `timeout`
 # kills a wedged query at 3s (SIGKILL 1s later if it ignores TERM) so the run
 # exits, releases the mkdir lock, and the lock can serialize again instead of
-# being stale-reclaimed out from under a hung run.
-counts="$(timeout -k 1 3 $WM list-windows --all --format '%{workspace}' 2>/dev/null | sort | uniq -c)"
-focused="$(timeout -k 1 3 $WM list-workspaces --focused 2>/dev/null)"
+# being stale-reclaimed out from under a hung run. (The timeout is in wm.sh.)
+counts="$("$WM_SH" windows | cut -f4 | sort | uniq -c)"
+focused="$("$WM_SH" focused)"
 # No answer means unknown, not "workspace 1 with no windows": keep the last state.
 [ -z "$focused" ] && exit 0
 

@@ -10,12 +10,13 @@
 ################################################################################
 
 source "$(dirname "$0")/agents_lib.sh"
+WM_SH="$HOME/.config/sketchybar/plugins/wm.sh"
 
 filter="${1:-all}"
 STATE_FILE="/tmp/agent_jump.${filter}.state"
 
 command -v jq &>/dev/null || exit 0
-command -v tmux &>/dev/null || { aerospace workspace 3 2>/dev/null; exit 0; }
+command -v tmux &>/dev/null || { "$WM_SH" workspace 3; exit 0; }
 
 waiting=()
 think_pick=""; think_ts=""
@@ -49,7 +50,7 @@ elif [ -n "$think_pick" ]; then
 fi
 
 if [ -z "$pick" ]; then
-  aerospace workspace 3 2>/dev/null
+  "$WM_SH" workspace 3
   exit 0
 fi
 

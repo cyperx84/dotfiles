@@ -41,3 +41,8 @@ omarchy/herdr/.config/herdr/*
 # OBS: stream key / service lives in profiles/*/service.json — never commit.
 # mac/obs/install.sh --pull already skips it; this is the backstop.
 mac/obs/**/service.json
+
+# OmniWM writes backups and type definitions into its stowed config dir.
+mac/omniwm/.config/omniwm/*
+!mac/omniwm/.config/omniwm/settings.luau
+!mac/omniwm/.config/omniwm/init.luau
